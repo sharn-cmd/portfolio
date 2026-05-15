@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemia ROI Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --purple:#c300c3;
+  --yellow:#ffe100;
+  --orange:#ffa800;
+  --green:#4ddf80;
+  --red:#ff5c5c;
+  --bg:#07050f;
+  --dp:#3a003a;
+  --s1:#0e0816;
+  --s2:#140d1e;
+  --border:rgba(255,255,255,0.07);
+  --bhi:rgba(195,0,195,0.3);
+  --text:#f0ecf7;
+  --muted:#b8b0cb;
+  --dim:#9990ab;
+  --serif:'Bodoni Moda', Georgia, serif;
+  --sans:'Lato', system-ui, sans-serif;
+  --mono:'SF Mono','Fira Code', ui-monospace, monospace;
+  --r:14px;
+}
+html{scroll-behavior:smooth}
+sub{
+  font-size:0.65em;
+  vertical-align:baseline;
+  position:relative;
+  bottom:-0.25em;
+  font-weight:inherit;
+}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  line-height:1.6;
+  -webkit-font-smoothing:auto;
+  text-rendering:optimizeLegibility;
+  font-optical-sizing:auto;
+}
+/* noise overlay */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;opacity:0.4;
+}
+
+/* ── NAV ─────────────────────── */
+nav{
+  position:sticky;top:0;z-index:200;
+  height:60px;display:flex;align-items:center;
+  padding:0 48px;gap:16px;
+  background:rgba(7,5,15,0.92);
+  backdrop-filter:blur(24px) saturate(1.5);
+  border-bottom:1px solid rgba(195,0,195,0.12);
+}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;}
+.brand-mark{
+  width:28px;height:28px;border-radius:8px;
+  background:linear-gradient(135deg,var(--purple),#8D2286);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--sans);font-size:12px;font-weight:700;color:#fff;
+}
+.brand-name{font-family:var(--serif);font-size:1.15rem;font-weight:600;color:var(--text);}
+.brand-name span{color:var(--dim);font-weight:600;font-style:italic;}
+.tabs{
+  display:flex;gap:2px;
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:10px;padding:4px;margin-left:16px;
+}
+.tab{
+  padding:6px 20px;
+  font-family:var(--sans);font-size:13px;font-weight:400;
+  border:none;border-radius:8px;
+  background:transparent;color:var(--dim);
+  cursor:pointer;transition:all 0.2s;
+}
+.tab:hover{color:var(--text);}
+.tab.active{background:var(--purple);color:#fff;font-weight:500;}
+.nav-right{margin-left:auto;display:flex;gap:10px;}
+.btn-sm{
+  padding:7px 18px;font-family:var(--sans);font-size:13px;font-weight:500;
+  border-radius:8px;cursor:pointer;transition:all 0.2s;border:none;
+  text-decoration:none;display:inline-block;
+}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:rgba(255,255,255,0.18);}
+.btn-p{background:#8D2286;color:#fff;}
+.btn-p:hover{opacity:0.9;transform:translateY(-1px);box-shadow:0 8px 32px rgba(195,0,195,0.35);}
+
+/* ── LAYOUT ──────────────────── */
+.wrap{max-width:1000px;margin:0 auto;padding:0 48px;}
+.sector{display:none}
+.sector.active{display:block}
+
+/* ── HERO ────────────────────── */
+.hero{padding:64px 0 44px;position:relative;}
+.hero::after{
+  content:'';position:absolute;top:-100px;right:-80px;
+  width:600px;height:500px;
+  background:radial-gradient(ellipse,rgba(83,59,150,0.18) 0%,rgba(164,80,171,0.06) 40%,transparent 70%);
+  pointer-events:none;
+}
+.hero-grid{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(124,58,237,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,0.03) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 0%,black 40%,transparent 100%);
+}
+.eye{
+  font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;
+  color:#93219C;font-weight:600;margin-bottom:16px;
+  display:flex;align-items:center;gap:14px;
+}
+.eye::after{content:'';flex:1;height:1px;background:linear-gradient(to right,#93219C,transparent);max-width:200px;}
+.hero h1{
+  font-family:var(--serif);
+  font-size:clamp(36px,4vw,52px);
+  font-weight:600;line-height:1.08;letter-spacing:-0.02em;
+  margin-bottom:18px;position:relative;z-index:2;
+}
+.hero h1 em{
+  font-style:italic;font-weight:700;
+  background:linear-gradient(110deg,var(--purple),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{
+  font-size:1.0625rem;color:var(--muted);line-height:1.75;
+  max-width:540px;font-weight:400;position:relative;z-index:2;
+}
+
+/* ── ONTOLOGY CHAIN (visual) ──── */
+.chain{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:0;margin:36px 0 44px;position:relative;z-index:2;
+}
+.chain-step{
+  background:var(--s2);border:1px solid var(--border);
+  padding:22px 18px;position:relative;
+  transition:border-color 0.3s,transform 0.3s;
+}
+.chain-step:first-child{border-radius:var(--r) 0 0 var(--r);}
+.chain-step:last-child{border-radius:0 var(--r) var(--r) 0;}
+.chain-step:not(:last-child){border-right:none;}
+.chain-step:hover{border-color:var(--bhi);transform:translateY(-3px);z-index:3;}
+.chain-step::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  opacity:0;transition:opacity 0.3s;
+}
+.chain-step:nth-child(1)::before{background:linear-gradient(90deg,var(--purple),rgba(195,0,195,0.3));}
+.chain-step:nth-child(2)::before{background:linear-gradient(90deg,rgba(195,0,195,0.5),rgba(255,168,0,0.3));}
+.chain-step:nth-child(3)::before{background:linear-gradient(90deg,rgba(255,168,0,0.5),rgba(255,225,0,0.3));}
+.chain-step:nth-child(4)::before{background:linear-gradient(90deg,var(--yellow),rgba(255,225,0,0.2));}
+.chain-step:hover::before{opacity:1;}
+.chain-num{
+  font-family:var(--mono);font-size:0.68rem;color:var(--purple);
+  letter-spacing:0.06em;margin-bottom:10px;text-transform:uppercase;
+}
+.chain-icon{
+  width:44px;height:44px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:12px;
+}
+.chain-icon.ci-1{background:rgba(195,0,195,0.1);}
+.chain-icon.ci-2{background:rgba(255,168,0,0.09);}
+.chain-icon.ci-3{background:rgba(255,225,0,0.08);}
+.chain-icon.ci-4{background:rgba(77,223,128,0.08);}
+.chain-label{font-family:var(--serif);font-size:15px;font-weight:600;margin-bottom:6px;line-height:1.25;}
+.chain-desc{font-size:0.875rem;color:var(--muted);line-height:1.6;font-weight:400;}
+/* connector arrows between steps */
+.chain-step:not(:last-child)::after{
+  content:'>';position:absolute;right:-8px;top:50%;transform:translateY(-50%);
+  z-index:4;width:16px;height:16px;border-radius:50%;
+  background:var(--s1);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:9px;color:var(--purple);
+  line-height:16px;text-align:center;
+}
+
+/* ── SCENARIO PICKER ──────────── */
+.scenario-bar{display:flex;gap:12px;margin-bottom:32px;}
+.scenario-btn{
+  flex:1;padding:18px 20px;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r);cursor:pointer;
+  transition:all 0.25s;text-align:left;
+  position:relative;overflow:hidden;
+}
+.scenario-btn::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--purple),transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.scenario-btn:hover{border-color:var(--bhi);transform:translateY(-2px);}
+.scenario-btn:hover::before{opacity:1;}
+.scenario-btn.active{border-color:var(--purple);background:linear-gradient(135deg,rgba(58,0,58,0.5),rgba(18,0,28,0.6));}
+.scenario-btn.active::before{opacity:1;}
+.s-label{
+  font-size:0.72rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:8px;
+}
+.scenario-btn.active .s-label{color:var(--purple);}
+.s-val{
+  font-family:var(--serif);font-size:28px;font-weight:600;
+  color:var(--text);letter-spacing:-0.02em;line-height:1;
+}
+.scenario-btn.active .s-val{
+  font-weight:700;
+  background:linear-gradient(110deg,var(--purple),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.s-desc{font-size:0.875rem;color:var(--muted);margin-top:6px;font-weight:400;}
+
+/* ── RESULT CARDS ─────────────── */
+.results{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:14px;margin-bottom:24px;
+}
+.rc{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r);padding:24px 22px;
+  position:relative;overflow:hidden;
+  transition:border-color 0.3s,transform 0.3s;
+}
+.rc:hover{border-color:var(--bhi);transform:translateY(-3px);}
+.rc::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  opacity:0;transition:opacity 0.3s;
+}
+.rc:hover::before{opacity:1;}
+.rc:nth-child(1)::before,.rc:nth-child(2)::before{background:linear-gradient(90deg,var(--purple),transparent);}
+.rc:nth-child(3)::before,.rc:nth-child(4)::before{background:linear-gradient(90deg,var(--orange),transparent);}
+.rc.span-2{grid-column:span 2;}
+.rc-label{
+  font-size:0.72rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px;
+}
+.rc-val{
+  font-family:var(--serif);font-size:40px;font-weight:700;
+  line-height:1;letter-spacing:-0.02em;
+  background:linear-gradient(110deg,var(--purple) 0%,var(--orange) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.rc-val.neutral{
+  background:none;-webkit-text-fill-color:var(--text);color:var(--text);
+}
+.rc-val.small{font-size:30px;}
+.rc-sub{font-size:0.9375rem;color:var(--muted);margin-top:8px;line-height:1.6;font-weight:400;}
+.rc-tag{
+  display:inline-block;font-family:var(--mono);font-size:0.65rem;
+  padding:3px 8px;border-radius:5px;margin-top:8px;
+  letter-spacing:0.04em;text-transform:uppercase;
+}
+.tag-modeled{background:rgba(255,225,0,0.08);color:#e0d86e;border:1px solid rgba(255,225,0,0.2);}
+.tag-cited{background:rgba(195,0,195,0.08);color:#cc80c9;border:1px solid rgba(195,0,195,0.25);}
+
+/* ── SECTION DIVIDER ──────────── */
+.divider{
+  display:flex;align-items:center;gap:14px;margin:36px 0 28px;
+}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.divider span{
+  font-size:0.72rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--dim);white-space:nowrap;
+}
+
+/* ── HEATMAP ──────────────────── */
+.heatmap-section{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;margin-bottom:24px;
+}
+.hm-header{
+  padding:18px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.hm-title{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--text);}
+.hm-subtitle{font-size:0.875rem;color:var(--muted);font-weight:400;}
+.hm-body{padding:22px;}
+.heatmap-grid{display:grid;gap:4px;}
+.hm-cell{
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:0.65rem;font-weight:600;
+  letter-spacing:0.04em;text-transform:uppercase;
+  min-height:42px;transition:all 0.25s;cursor:default;position:relative;
+}
+.hm-cell:hover{transform:scale(1.06);z-index:2;box-shadow:0 4px 16px rgba(0,0,0,0.3);}
+.hm-row-label,.hm-col-label{
+  font-size:0.72rem;font-weight:400;color:var(--muted);
+  display:flex;align-items:center;
+}
+.hm-col-label{justify-content:center;padding-bottom:6px;text-align:center;line-height:1.3;}
+.hm-row-label{padding-right:10px;justify-content:flex-end;text-align:right;}
+
+
+
+/* ── ASSUMPTIONS ──────────────── */
+.assumptions{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;margin-bottom:24px;
+}
+.assump-trigger{
+  padding:14px 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;transition:background 0.15s;
+  font-size:0.75rem;font-weight:600;color:var(--muted);
+  letter-spacing:0.06em;text-transform:uppercase;
+}
+.assump-trigger:hover{background:rgba(255,255,255,0.02);}
+.assump-trigger .caret{font-size:8px;transition:transform 0.2s;}
+.assump-trigger.open .caret{transform:rotate(180deg);}
+.assump-content{display:none;padding:0 22px 18px;}
+.assump-content.open{display:block;}
+.assump-item{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:8px 0;border-bottom:1px solid var(--border);
+  font-size:0.875rem;
+}
+.assump-item:last-child{border-bottom:none;}
+.a-key{color:var(--text);font-weight:400;}
+.a-val{font-family:var(--mono);font-size:0.8125rem;color:var(--orange);}
+.a-src{font-size:0.8125rem;color:var(--muted);margin-left:8px;font-weight:400;opacity:0.8;}
+
+/* ── BAR CHART (CSS only) ─────── */
+.bar-chart{display:flex;flex-direction:column;gap:12px;margin-top:4px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-label{font-size:0.875rem;color:var(--muted);min-width:100px;text-align:right;font-weight:400;}
+.bar-track{flex:1;height:28px;background:rgba(255,255,255,0.03);border-radius:6px;overflow:hidden;position:relative;}
+.bar-fill{height:100%;border-radius:6px;transition:width 0.6s cubic-bezier(0.4,0,0.2,1);position:relative;}
+.bar-fill.purple{background:linear-gradient(90deg,rgba(195,0,195,0.7),rgba(195,0,195,0.3));}
+.bar-fill.orange{background:linear-gradient(90deg,rgba(255,168,0,0.7),rgba(255,168,0,0.3));}
+.bar-fill.yellow{background:linear-gradient(90deg,rgba(255,225,0,0.7),rgba(255,225,0,0.3));}
+.bar-amount{
+  font-family:var(--mono);font-size:0.8125rem;font-weight:400;
+  color:var(--text);min-width:80px;text-align:right;
+}
+
+/* ── DISCLAIMER ───────────────── */
+.disclaimer{
+  margin:32px 0 16px;padding:14px 18px;
+  background:rgba(255,168,0,0.04);border:1px solid rgba(255,168,0,0.12);
+  border-radius:var(--r);
+  font-size:0.8125rem;color:var(--muted);line-height:1.65;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.disclaimer strong{color:var(--orange);font-weight:600;}
+
+/* ── BOTTOM CTA ───────────────── */
+.bottom-cta{
+  background:linear-gradient(135deg,rgba(58,0,58,0.95) 0%,rgba(18,0,28,0.98) 100%);
+  border:1px solid rgba(195,0,195,0.18);
+  border-radius:20px;padding:44px 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin:24px 0 64px;gap:32px;
+}
+.bottom-cta h3{
+  font-family:var(--serif);font-size:clamp(24px,2.8vw,34px);
+  font-weight:600;color:var(--text);line-height:1.15;letter-spacing:-0.02em;
+}
+.bottom-cta h3 em{
+  font-style:italic;font-weight:700;
+  background:linear-gradient(110deg,var(--purple),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.bottom-cta p{color:var(--muted);font-size:1rem;margin-top:8px;font-weight:400;}
+
+
+/* ── INPUT STRIP + RESULTS ──── */
+.input-strip{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;margin-bottom:14px;
+  position:relative;
+}
+.input-strip::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--purple),var(--orange));
+}
+.strip-header{
+  padding:14px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.strip-title{
+  font-family:var(--serif);font-size:15px;font-weight:600;color:var(--text);
+}
+.strip-hint{
+  font-size:0.8125rem;color:var(--dim);font-style:italic;
+}
+.strip-fields{
+  display:flex;gap:0;
+}
+.strip-field{
+  flex:1;padding:16px 20px;
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;gap:6px;
+}
+.strip-field:last-child{border-right:none;}
+.strip-field label{
+  font-size:0.75rem;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;
+  color:var(--muted);
+}
+.strip-field label small{
+  display:block;font-size:0.8125rem;font-weight:400;
+  color:var(--dim);text-transform:none;letter-spacing:0;
+  margin-top:3px;line-height:1.5;
+}
+.strip-field .sf-input{
+  display:flex;align-items:center;gap:6px;
+}
+.strip-field input[type=number]{
+  width:100%;background:var(--s1);
+  border:1px solid rgba(255,255,255,0.1);border-radius:8px;
+  color:var(--text);font-family:var(--mono);font-size:15px;font-weight:400;
+  padding:8px 10px;outline:none;text-align:right;
+  -moz-appearance:textfield;transition:border-color 0.2s;
+}
+.strip-field input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+.strip-field input[type=number]:focus{border-color:var(--purple);}
+@media(max-width:750px){
+  .strip-fields{flex-direction:column;}
+  .strip-field{border-right:none;border-bottom:1px solid var(--border);}
+  .strip-field:last-child{border-bottom:none;}
+}
+
+.strip-update{
+  display:flex;justify-content:flex-end;padding:12px 20px;
+  border-top:1px solid var(--border);
+}
+.update-btn{
+  padding:9px 24px;
+  font-family:var(--sans);font-size:0.8125rem;font-weight:600;
+  background:#8D2286;color:#fff;
+  border:none;border-radius:8px;
+  cursor:pointer;transition:all 0.2s;
+}
+.update-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 24px rgba(195,0,195,0.3);
+}
+
+
+
+
+
+/* ── TORNADO CHART ─────────────── */
+.tornado-section{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;margin-bottom:24px;
+}
+.tornado-header{
+  padding:14px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.tornado-title{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--text);}
+.tornado-note{font-size:0.72rem;color:var(--dim);font-style:italic;}
+.tornado-body{padding:18px 22px;}
+.t-row{display:flex;align-items:center;margin-bottom:12px;}
+.t-row:last-of-type{margin-bottom:0;}
+.t-label{width:130px;flex-shrink:0;font-size:0.8125rem;color:var(--muted);text-align:right;padding-right:16px;}
+.t-bars{flex:1;height:22px;display:flex;align-items:center;position:relative;}
+.t-mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.12);z-index:1;}
+.t-neg{height:100%;border-radius:4px 0 0 4px;background:rgba(255,92,92,0.55);position:absolute;right:50%;}
+.t-pos{height:100%;border-radius:0 4px 4px 0;background:rgba(77,223,128,0.55);position:absolute;left:50%;}
+.t-swing{width:80px;flex-shrink:0;font-family:var(--mono);font-size:0.72rem;color:var(--dim);padding-left:14px;}
+.t-legend{display:flex;gap:20px;margin-top:16px;font-size:0.72rem;color:var(--dim);}
+.t-legend span{display:flex;align-items:center;gap:6px;}
+.t-dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
+/* ── CUMULATIVE CHART ──────────── */
+.cum-chart{
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--border);
+}
+.cum-label{
+  font-size:0.72rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:10px;
+}
+.cum-bars{display:flex;align-items:flex-end;gap:3px;height:60px;}
+.cum-bar{
+  flex:1;border-radius:3px 3px 0 0;
+  background:linear-gradient(to top,rgba(195,0,195,0.7),rgba(255,168,0,0.6));
+  transition:height 0.5s ease;position:relative;
+}
+.cum-bar-tip{
+  position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+  font-family:var(--mono);font-size:0.6rem;color:var(--muted);white-space:nowrap;
+}
+.cum-bar:last-child .cum-bar-tip{color:var(--text);font-weight:600;}
+.cum-axis{
+  display:flex;justify-content:space-between;
+  font-size:0.6rem;color:var(--dim);margin-top:4px;
+}
+/* ── ANIMATIONS ───────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hero>*{animation:fadeUp 0.6s ease both;}
+.hero>*:nth-child(1){animation-delay:0.05s}
+.hero>*:nth-child(2){animation-delay:0.15s}
+.hero>*:nth-child(3){animation-delay:0.25s}
+
+/* ── RESPONSIVE ───────────────── */
+@media(max-width:750px){
+  .wrap{padding:0 20px}
+  nav{padding:0 20px}
+  .hero h1{font-size:28px}
+  .chain{grid-template-columns:1fr 1fr;gap:8px}
+  .chain-step{border-radius:var(--r)!important;border:1px solid var(--border)!important;}
+  .chain-step::after{display:none}
+  .scenario-bar{flex-direction:column;gap:8px}
+  .results{grid-template-columns:1fr}
+  .rc.span-2{grid-column:span 1}
+  .bottom-cta{flex-direction:column;text-align:center;padding:32px 24px}
+  .heatmap-grid{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="brand">
+    <div class="brand-mark">C</div>
+    <div class="brand-name">Chemia <span>/ ROI</span></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('co2',this)">CO2 Capture</button>
+    <button class="tab" onclick="setTab('aero',this)">Aerospace</button>
+  </div>
+  <div class="nav-right">
+    <button class="btn-sm btn-ghost" onclick="doExport()">Export</button>
+    <a class="btn-sm btn-p" href="mailto:amir@chemiadiscovery.com?subject=ROI%20Calculator%20Demo">Book a Demo</a>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════
+     CO2 CAPTURE
+═══════════════════════════════════ -->
+<div id="co2" class="sector active">
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="eye">CO2 Capture</div>
+    <h1>What if your sorbent captured <em>more</em> CO<sub>2</sub> and lasted <em>twice as long</em>?</h1>
+    <p class="hero-sub">Chemia maps material attributes to system economics. Choose a scenario to see how sorbent improvements translate into real CapEx and OpEx impact.</p>
+  </div>
+
+  <!-- ROI ONTOLOGY CHAIN -->
+  <div class="chain">
+    <div class="chain-step">
+      <div class="chain-num">01 Property</div>
+      <div class="chain-icon ci-1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#c300c3"/><stop offset="100%" stop-color="#e8527a"/></linearGradient></defs>
+          <circle cx="12" cy="12" r="9" stroke="url(#g1)" stroke-width="1.3" fill="none" opacity="0.3"/>
+          <circle cx="12" cy="12" r="5.5" stroke="url(#g1)" stroke-width="1.3" fill="none" opacity="0.5"/>
+          <circle cx="12" cy="12" r="2" fill="url(#g1)"/>
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="url(#g1)" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+        </svg>
+      </div>
+      <div class="chain-label">CO<sub>2</sub> Adsorption Capacity</div>
+      <div class="chain-desc">Higher capture per gram of sorbent material</div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-num">02 Failure Avoided</div>
+      <div class="chain-icon ci-2">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4a052"/><stop offset="100%" stop-color="#ffa800"/></linearGradient></defs>
+          <path d="M12 3L21.5 19.5H2.5L12 3z" stroke="url(#g2)" stroke-width="1.3" fill="none" opacity="0.4" stroke-linejoin="round"/>
+          <path d="M12 7L18 17.5H6L12 7z" stroke="url(#g2)" stroke-width="1.2" fill="none" opacity="0.6" stroke-linejoin="round"/>
+          <line x1="12" y1="10" x2="12" y2="14" stroke="url(#g2)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="12" cy="16" r="0.8" fill="url(#g2)"/>
+        </svg>
+      </div>
+      <div class="chain-label">Capacity Fade Prevented</div>
+      <div class="chain-desc">Degradation resistance extends useful life</div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-num">03 Operational Impact</div>
+      <div class="chain-icon ci-3">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffe100"/><stop offset="100%" stop-color="#d4a052"/></linearGradient></defs>
+          <rect x="3" y="8" width="18" height="13" rx="2.5" stroke="url(#g3)" stroke-width="1.3" fill="none" opacity="0.4"/>
+          <rect x="6" y="11" width="12" height="7" rx="1.5" stroke="url(#g3)" stroke-width="1.2" fill="none" opacity="0.6"/>
+          <path d="M8 8V6a4 4 0 018 0v2" stroke="url(#g3)" stroke-width="1.3" fill="none" opacity="0.5"/>
+          <circle cx="12" cy="14.5" r="1.5" fill="url(#g3)"/>
+        </svg>
+      </div>
+      <div class="chain-label">Fewer Replacements</div>
+      <div class="chain-desc">Smaller contactor, less sorbent per tonne captured</div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-num">04 Financial Outcome</div>
+      <div class="chain-icon ci-4">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4ddf80"/><stop offset="100%" stop-color="#2ab06a"/></linearGradient></defs>
+          <path d="M3 20L8 13l4 4 9-13" stroke="url(#g4)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+          <path d="M3 20L8 13l4 4 9-13" stroke="url(#g4)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.08"/>
+          <circle cx="21" cy="4" r="2" fill="url(#g4)" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="chain-label">CapEx + OpEx Savings</div>
+      <div class="chain-desc">Quantified with published scaling laws</div>
+    </div>
+  </div>
+
+  <!-- SCENARIO PICKER -->
+  <div class="scenario-bar" id="co2-scenarios">
+    <button class="scenario-btn" onclick="setCO2Scenario(0,this)">
+      <div class="s-label">Conservative</div>
+      <div class="s-val"><span class="sign">+</span>25%</div>
+      <div class="s-desc">Coating optimization on existing sorbent classes</div>
+    </button>
+    <button class="scenario-btn active" onclick="setCO2Scenario(1,this)">
+      <div class="s-label">Base Case</div>
+      <div class="s-val"><span class="sign">+</span>50%</div>
+      <div class="s-desc">Aligned with DOE 2030 DAC targets</div>
+    </button>
+    <button class="scenario-btn" onclick="setCO2Scenario(2,this)">
+      <div class="s-label">Optimistic</div>
+      <div class="s-val"><span class="sign">+</span>100%</div>
+      <div class="s-desc">Research-stage sorbents. Pre-commercial.</div>
+    </button>
+  </div>
+
+  <!-- ENGINEERING DELTAS -->
+  <div class="divider"><span>Engineering Deltas</span></div>
+  <div class="results" id="co2-eng">
+    <div class="rc">
+      <div class="rc-label">Capacity Improvement</div>
+      <div class="rc-val" id="co2_cap"><span class="sign">+</span>50%</div>
+      <div class="rc-sub">CO<sub>2</sub> captured per gram of sorbent</div>
+      <div class="rc-tag tag-modeled">Scenario Input</div>
+    </div>
+    <div class="rc">
+      <div class="rc-label">Lifetime Multiplier</div>
+      <div class="rc-val" id="co2_life">2.0x</div>
+      <div class="rc-sub">Replacement interval extension</div>
+      <div class="rc-tag tag-cited">DOE 2024</div>
+    </div>
+    <div class="rc">
+      <div class="rc-label">Regeneration Energy</div>
+      <div class="rc-val small" id="co2_regen"><span class="sign">&minus;</span>25%</div>
+      <div class="rc-sub">Energy per adsorption/desorption cycle</div>
+      <div class="rc-tag tag-modeled">Estimated</div>
+    </div>
+    <div class="rc">
+      <div class="rc-label">Degradation Resistance</div>
+      <div class="rc-val small neutral" id="co2_stability">Medium</div>
+      <div class="rc-sub">Stability under humidity and thermal cycling</div>
+      <div class="rc-tag tag-modeled">Qualitative</div>
+    </div>
+  </div>
+
+  <!-- YOUR PLANT (input strip) -->
+  <div class="divider"><span>Your Plant / Economic Impact</span></div>
+  <div class="input-strip">
+    <div class="strip-header">
+      <span class="strip-title">Your Plant</span>
+    </div>
+    <div class="strip-fields">
+      <div class="strip-field">
+        <label>Capture Capacity<small>Annual CO<sub>2</sub> captured by your plant</small></label>
+        <div class="sf-input"><input type="number" id="c_cap" value="10" min="0.1" max="500" step="0.1" oninput="calcCO2()"><span class="unit">kt/yr</span></div>
+      </div>
+      <div class="strip-field">
+        <label>DAC Cost<small>Your cost per tonne of CO<sub>2</sub> captured</small></label>
+        <div class="sf-input"><input type="number" id="c_cost" value="700" min="100" max="1500" step="10" oninput="calcCO2()"><span class="unit">$/t</span></div>
+      </div>
+      <div class="strip-field">
+        <label>Plant CapEx<small>Total capital expenditure for the plant</small></label>
+        <div class="sf-input"><input type="number" id="c_capex_in" value="50" min="1" max="5000" step="1" oninput="calcCO2()"><span class="unit">$M</span></div>
+      </div>
+    </div>
+    <div class="strip-update">
+      <button class="update-btn" onclick="calcCO2()">Update Results</button>
+    </div>
+  </div>
+
+  <!-- ECONOMIC RESULTS -->
+  <div class="results" id="co2-econ">
+    <div class="rc">
+      <div class="rc-label">CapEx Reduction (Modeled)</div>
+      <div class="rc-val" id="co2_capex"><span class="sign">~</span>22%</div>
+      <div class="rc-sub" id="co2_capex_sub">On $50M plant = $11.0M saved</div>
+      <div class="rc-tag tag-cited">6/10ths scaling rule</div>
+    </div>
+    <div class="rc">
+      <div class="rc-label">Annual Sorbent OpEx Saved</div>
+      <div class="rc-val" id="co2_opex">$0.88M</div>
+      <div class="rc-sub" id="co2_opex_sub">Sorbent replacement cost reduction per year</div>
+      <div class="rc-tag tag-modeled">From your plant parameters</div>
+    </div>
+    <div class="rc span-2">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:32px;flex-wrap:wrap;">
+        <div>
+          <div class="rc-label">5-Year NPV of Savings</div>
+          <div class="rc-val" id="co2_npv">$3.3M</div>
+          <div class="rc-sub" id="co2_npv_sub">At 10% discount rate, OpEx savings only</div>
+          <div class="rc-tag tag-modeled">Scenario projection</div>
+        </div>
+        <div id="co2-bars" style="flex:1;min-width:260px;"></div>
+      </div>
+      <div id="co2-cumulative" class="cum-chart"></div>
+    </div>
+  </div>
+
+  <!-- SENSITIVITY ANALYSIS -->
+  <div class="divider"><span>Sensitivity Analysis</span></div>
+  <div class="tornado-section">
+    <div class="tornado-header">
+      <span class="tornado-title">Which Input Matters Most?</span>
+      <span class="tornado-note">Each input varied +/- 20% from current value</span>
+    </div>
+    <div class="tornado-body" id="co2-tornado"></div>
+  </div>
+
+  <!-- FAILURE MODE HEATMAP -->
+  <div class="divider"><span>Failure Mode Sensitivity</span></div>
+  <div class="heatmap-section">
+    <div class="hm-header">
+      <span class="hm-title">Risk by Sorbent Class</span>
+      <span class="hm-subtitle">How material type influences degradation risk</span>
+    </div>
+    <div class="hm-body">
+      <div class="heatmap-grid" id="co2-heatmap" style="grid-template-columns:120px repeat(4,1fr);grid-template-rows:auto repeat(4,1fr);"></div>
+      <div style="margin-top:14px;font-size:0.75rem;color:var(--muted);font-weight:400;display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:rgba(77,223,128,0.85);"></span> Low</span>
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,225,0,0.85);"></span> Medium</span>
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,92,92,0.85);"></span> High</span>
+      </div>
+    </div>
+  </div>
+
+    <!-- ASSUMPTIONS -->
+  <div class="assumptions">
+    <div class="assump-trigger" onclick="toggleAssump(this)">Model Assumptions and Sources <span class="caret">&#9660;</span></div>
+    <div class="assump-content">
+      <div class="assump-item"><span class="a-key">DAC cost range</span><span><span class="a-val">$400-$1,000/t</span><span class="a-src">DOE 2024 + IEA</span></span></div>
+      <div class="assump-item"><span class="a-key">Sorbent % of OpEx</span><span><span class="a-val">25%</span><span class="a-src">ACS I&EC Research</span></span></div>
+      <div class="assump-item"><span class="a-key">CapEx scaling law</span><span><span class="a-val">6/10ths rule</span><span class="a-src">DOE 2024 + Frontiers in Climate (2021)</span></span></div>
+      <div class="assump-item"><span class="a-key">Capacity-lifetime link</span><span><span class="a-val">Linear</span><span class="a-src">DOE 2024</span></span></div>
+      <div class="assump-item"><span class="a-key">NPV discount rate</span><span><span class="a-val">10%</span><span class="a-src">Industrial standard</span></span></div>
+      <div class="assump-item"><span class="a-key">Regen energy delta</span><span><span class="a-val">~0.5x capacity gain</span><span class="a-src">Estimated</span></span></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+
+
+<!-- ═══════════════════════════════════
+     AEROSPACE
+═══════════════════════════════════ -->
+<div id="aero" class="sector">
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="eye">Aerospace and Defence</div>
+    <h1>What if your alloy lasted <em>20% longer</em> under thermal cycling?</h1>
+    <p class="hero-sub">Chemia maps material properties to failure mechanisms. Choose a scenario to see how improvements in creep life and thermal resistance translate into lifecycle cost savings.</p>
+  </div>
+
+  <!-- ROI ONTOLOGY CHAIN -->
+  <div class="chain">
+    <div class="chain-step">
+      <div class="chain-num">01 Property</div>
+      <div class="chain-icon ci-1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="a1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#c300c3"/><stop offset="100%" stop-color="#e8527a"/></linearGradient></defs>
+          <circle cx="12" cy="12" r="9" stroke="url(#a1)" stroke-width="1.3" fill="none" opacity="0.3"/>
+          <circle cx="12" cy="12" r="5.5" stroke="url(#a1)" stroke-width="1.3" fill="none" opacity="0.5"/>
+          <line x1="12" y1="12" x2="17" y2="7" stroke="url(#a1)" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+          <circle cx="12" cy="12" r="1.5" fill="url(#a1)"/>
+          <circle cx="17" cy="7" r="2" fill="url(#a1)" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="chain-label">Creep Rupture Life</div>
+      <div class="chain-desc">Longer life under temperature and stress</div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-num">02 Failure Avoided</div>
+      <div class="chain-icon ci-2">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="a2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4a052"/><stop offset="100%" stop-color="#ffa800"/></linearGradient></defs>
+          <path d="M12 3L21.5 19.5H2.5L12 3z" stroke="url(#a2)" stroke-width="1.3" fill="none" opacity="0.4" stroke-linejoin="round"/>
+          <path d="M12 7L18 17.5H6L12 7z" stroke="url(#a2)" stroke-width="1.2" fill="none" opacity="0.6" stroke-linejoin="round"/>
+          <line x1="12" y1="10" x2="12" y2="14" stroke="url(#a2)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="12" cy="16" r="0.8" fill="url(#a2)"/>
+        </svg>
+      </div>
+      <div class="chain-label">Thermal Fatigue, Creep Deformation</div>
+      <div class="chain-desc">Reduced risk of high-temp failure modes</div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-num">03 Operational Impact</div>
+      <div class="chain-icon ci-3">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="a3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffe100"/><stop offset="100%" stop-color="#d4a052"/></linearGradient></defs>
+          <circle cx="12" cy="12" r="9.5" stroke="url(#a3)" stroke-width="1.3" fill="none" opacity="0.25"/>
+          <line x1="12" y1="2.5" x2="12" y2="6" stroke="url(#a3)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="12" y1="18" x2="12" y2="21.5" stroke="url(#a3)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="2.5" y1="12" x2="6" y2="12" stroke="url(#a3)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="18" y1="12" x2="21.5" y2="12" stroke="url(#a3)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="4" stroke="url(#a3)" stroke-width="1.2" fill="none" opacity="0.5"/>
+          <circle cx="12" cy="12" r="1.5" fill="url(#a3)"/>
+        </svg>
+      </div>
+      <div class="chain-label">Longer Service Intervals</div>
+      <div class="chain-desc">Fewer replacements and mandatory retests</div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-num">04 Financial Outcome</div>
+      <div class="chain-icon ci-4">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="a4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4ddf80"/><stop offset="100%" stop-color="#2ab06a"/></linearGradient></defs>
+          <path d="M3 20L8 13l4 4 9-13" stroke="url(#a4)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+          <path d="M3 20L8 13l4 4 9-13" stroke="url(#a4)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.08"/>
+          <circle cx="21" cy="4" r="2" fill="url(#a4)" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="chain-label">Lifecycle Cost Reduction</div>
+      <div class="chain-desc">Maintenance OpEx and downtime savings</div>
+    </div>
+  </div>
+
+  <!-- SCENARIO PICKER -->
+  <div class="scenario-bar" id="aero-scenarios">
+    <button class="scenario-btn" onclick="setAeroScenario(0,this)">
+      <div class="s-label">Conservative</div>
+      <div class="s-val"><span class="sign">+</span>10%</div>
+      <div class="s-desc">Minor alloy composition optimization</div>
+    </button>
+    <button class="scenario-btn active" onclick="setAeroScenario(1,this)">
+      <div class="s-label">Base Case</div>
+      <div class="s-val"><span class="sign">+</span>20%</div>
+      <div class="s-desc">Next-generation single-crystal superalloy</div>
+    </button>
+    <button class="scenario-btn" onclick="setAeroScenario(2,this)">
+      <div class="s-label">Optimistic</div>
+      <div class="s-val"><span class="sign">+</span>40%</div>
+      <div class="s-desc">Advanced coatings or different alloy system</div>
+    </button>
+  </div>
+
+  <!-- ENGINEERING DELTAS (material properties first) -->
+  <div class="divider"><span>Engineering Deltas</span></div>
+  <div class="results" id="aero-eng">
+    <div class="rc">
+      <div class="rc-label">Creep Rupture Life</div>
+      <div class="rc-val" id="aero_creep"><span class="sign">+</span>20%</div>
+      <div class="rc-sub" id="aero_creep_sub">At 1050&deg;C operating temperature</div>
+      <div class="rc-tag tag-modeled">Scenario Input</div>
+    </div>
+    <div class="rc">
+      <div class="rc-label">Service Life Extension</div>
+      <div class="rc-val" id="aero_interval">12,000 hrs</div>
+      <div class="rc-sub" id="aero_interval_sub">Up from 10,000 hrs baseline</div>
+      <div class="rc-tag tag-modeled">Proportional to creep life</div>
+    </div>
+    <div class="rc">
+      <div class="rc-label">Thermal Fatigue Resistance</div>
+      <div class="rc-val small neutral" id="aero_thermal">Moderate</div>
+      <div class="rc-sub">Resistance to cyclic thermal loading</div>
+      <div class="rc-tag tag-modeled">Qualitative</div>
+    </div>
+    <div class="rc">
+      <div class="rc-label">Oxidation Resistance</div>
+      <div class="rc-val small neutral" id="aero_oxidation">Improved</div>
+      <div class="rc-sub">Stability under high-temp oxidative exposure</div>
+      <div class="rc-tag tag-modeled">Qualitative</div>
+    </div>
+  </div>
+
+  <!-- YOUR SYSTEM (input strip) -->
+  <div class="divider"><span>Your System / Economic Impact</span></div>
+  <div class="input-strip">
+    <div class="strip-header">
+      <span class="strip-title">Your System</span>
+    </div>
+    <div class="strip-fields">
+      <div class="strip-field">
+        <label>Hot Section Parts<small>Blades, vanes, or parts at peak thermal stress</small></label>
+        <div class="sf-input"><input type="number" id="a_components" value="50" min="1" max="5000" oninput="calcAero()"><span class="unit">parts</span></div>
+      </div>
+      <div class="strip-field">
+        <label>Operating Temp<small>Peak temperature the material must survive</small></label>
+        <div class="sf-input"><input type="number" id="a_temp" value="1050" min="200" max="2000" step="10" oninput="calcAero()"><span class="unit">&deg;C</span></div>
+      </div>
+      <div class="strip-field">
+        <label>Current Service Life<small>Hours before replacement at this temperature</small></label>
+        <div class="sf-input"><input type="number" id="a_life" value="10000" min="100" max="200000" step="100" oninput="calcAero()"><span class="unit">hours</span></div>
+      </div>
+    </div>
+    <div class="strip-update">
+      <button class="update-btn" onclick="calcAero()">Update Results</button>
+    </div>
+  </div>
+
+  <!-- ECONOMIC RESULTS -->
+  <div class="results" id="aero-econ">
+    <div class="rc">
+      <div class="rc-label">Replacement Cost Reduction</div>
+      <div class="rc-val" id="aero_replace">$0.13M</div>
+      <div class="rc-sub" id="aero_replace_sub">Annual maintenance OpEx saved</div>
+      <div class="rc-tag tag-modeled">From your system parameters</div>
+    </div>
+    <div class="rc">
+      <div class="rc-label">Downtime Avoided</div>
+      <div class="rc-val" id="aero_downtime">$0.02M</div>
+      <div class="rc-sub" id="aero_downtime_sub">Fewer unplanned service events per year</div>
+      <div class="rc-tag tag-modeled">Estimated at 15% of replacement</div>
+    </div>
+    <div class="rc span-2">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:32px;flex-wrap:wrap;">
+        <div>
+          <div class="rc-label">10-Year Lifecycle Savings</div>
+          <div class="rc-val" id="aero_lifecycle">$1.0M</div>
+          <div class="rc-sub" id="aero_lifecycle_sub">NPV at 8% discount rate</div>
+          <div class="rc-tag tag-modeled">Scenario projection</div>
+        </div>
+        <div id="aero-bars" style="flex:1;min-width:260px;"></div>
+      </div>
+      <div id="aero-cumulative" class="cum-chart"></div>
+    </div>
+  </div>
+
+  <!-- SENSITIVITY ANALYSIS -->
+  <div class="divider"><span>Sensitivity Analysis</span></div>
+  <div class="tornado-section">
+    <div class="tornado-header">
+      <span class="tornado-title">Which Input Matters Most?</span>
+      <span class="tornado-note">Each input varied +/- 20% from current value</span>
+    </div>
+    <div class="tornado-body" id="aero-tornado"></div>
+  </div>
+
+  <!-- FAILURE MODE HEATMAP -->
+  <div class="divider"><span>Failure Mode Intelligence</span></div>
+  <div class="heatmap-section">
+    <div class="hm-header">
+      <span class="hm-title">Failure Frequency by Material Class</span>
+      <span class="hm-subtitle">Chemia maps these mechanisms to material properties</span>
+    </div>
+    <div class="hm-body">
+      <div class="heatmap-grid" id="aero-heatmap" style="grid-template-columns:110px repeat(6,1fr);grid-template-rows:auto repeat(4,1fr);"></div>
+      <div style="margin-top:14px;font-size:0.75rem;color:var(--muted);font-weight:400;display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:rgba(77,223,128,0.85);"></span> Low</span>
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,225,0,0.85);"></span> Medium</span>
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,92,92,0.85);"></span> High</span>
+        <span style="margin-left:auto;font-style:italic;">Illustrative data</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSUMPTIONS -->
+  <div class="assumptions">
+    <div class="assump-trigger" onclick="toggleAssump(this)">Model Assumptions and Sources <span class="caret">&#9660;</span></div>
+    <div class="assump-content">
+      <div class="assump-item"><span class="a-key">Creep life to interval</span><span><span class="a-val">Proportional</span><span class="a-src">Simplified (linear)</span></span></div>
+      <div class="assump-item"><span class="a-key">Replacement cost per part</span><span><span class="a-val">~$25K</span><span class="a-src">Industry range for Ni superalloy blades</span></span></div>
+      <div class="assump-item"><span class="a-key">Operating hours per year</span><span><span class="a-val">6,000 hrs</span><span class="a-src">Typical for commercial turbines</span></span></div>
+      <div class="assump-item"><span class="a-key">Downtime cost factor</span><span><span class="a-val">15% of replacement</span><span class="a-src">Estimate</span></span></div>
+      <div class="assump-item"><span class="a-key">NPV discount rate</span><span><span class="a-val">8%</span><span class="a-src">Aerospace industry standard</span></span></div>
+      <div class="assump-item"><span class="a-key">Lifecycle horizon</span><span><span class="a-val">10 years</span><span class="a-src">Typical program duration</span></span></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+
+<!-- SHARED FOOTER -->
+<div class="wrap">
+  <div class="disclaimer">
+    <span style="flex-shrink:0;font-size:15px;">&#9888;</span>
+    <div>
+      <strong>Chemia is a Material Decision Intelligence Platform.</strong>
+      All outputs are scenario models based on published benchmarks and your inputs, not guaranteed outcomes.
+      Assumptions are shown in full above each section.
+    </div>
+  </div>
+  <div class="bottom-cta">
+    <div>
+      <h3>Ready to run this with <em>real Chemia data</em>?</h3>
+      <p>Book a demo and see these calculations against actual candidates from Elixir's 500,000+ material database.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-shrink:0;">
+      <button class="btn-sm btn-ghost" onclick="doExport()">Export</button>
+      <a class="btn-sm btn-p" href="mailto:amir@chemiadiscovery.com?subject=ROI%20Calculator%20Demo">Book a Demo</a>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// TAB SWITCH
+function setTab(id, btn) {
+  document.querySelectorAll('.sector').forEach(function(s) { s.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ASSUMPTIONS TOGGLE
+function toggleAssump(el) {
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+
+// ── HELPERS ──
+function fmtM(n) {
+  if (Math.abs(n) >= 100) return '$' + n.toFixed(0) + 'M';
+  if (Math.abs(n) >= 10) return '$' + n.toFixed(1) + 'M';
+  return '$' + n.toFixed(2) + 'M';
+}
+
+// ── CO2 ──────────────────────────
+var CO2_SCENARIOS = [
+  { improve: 25,  lifetime: 1.5, label: '+25%' },
+  { improve: 50,  lifetime: 2.0, label: '+50%' },
+  { improve: 100, lifetime: 3.0, label: '+100%' },
+];
+var co2ScenIdx = 1;
+
+function setCO2Scenario(idx, btn) {
+  co2ScenIdx = idx;
+  document.querySelectorAll('#co2-scenarios .scenario-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  calcCO2();
+}
+
+function calcCO2() {
+  var scen = CO2_SCENARIOS[co2ScenIdx];
+  var improve = scen.improve;
+  var lifetime = scen.lifetime;
+  var regenDelta = -Math.round(improve * 0.5);
+  var stability = improve >= 80 ? 'High' : improve >= 40 ? 'Medium' : 'Low';
+
+  document.getElementById('co2_cap').innerHTML = '<span class="sign">+</span>' + improve + '%';
+  document.getElementById('co2_life').textContent = lifetime.toFixed(1) + 'x';
+  document.getElementById('co2_regen').innerHTML = '<span class="sign">' + (regenDelta < 0 ? '\u2212' : '+') + '</span>' + Math.abs(regenDelta) + '%';
+  document.getElementById('co2_stability').textContent = stability;
+
+  var capacity = +(document.getElementById('c_cap').value) || 10;
+  var costPerT = +(document.getElementById('c_cost').value) || 700;
+  var capex = +(document.getElementById('c_capex_in').value) || 50;
+  var sorbPct = 25;
+  var discount = 10;
+
+  var capexReduct = (1 - Math.pow(1 / (1 + improve / 100), 0.6)) * 100;
+  var capexSaved = capex * capexReduct / 100;
+
+  var annualOpex = capacity * 1000 * costPerT / 1e6;
+  var sorbentOpex = annualOpex * sorbPct / 100;
+  var annSaving = sorbentOpex * (1 - 1 / Math.max(1.01, lifetime));
+
+  var npv = 0;
+  for (var y = 1; y <= 5; y++) npv += annSaving / Math.pow(1 + discount / 100, y);
+
+  document.getElementById('co2_capex').innerHTML = '<span class="sign">~</span>' + capexReduct.toFixed(0) + '%';
+  document.getElementById('co2_capex_sub').textContent = 'On $' + capex + 'M plant = $' + capexSaved.toFixed(1) + 'M saved';
+  document.getElementById('co2_opex').textContent = fmtM(annSaving);
+  document.getElementById('co2_opex_sub').textContent = 'Sorbent replacement cost reduction per year';
+  document.getElementById('co2_npv').textContent = fmtM(npv);
+  document.getElementById('co2_npv_sub').textContent = 'At ' + discount + '% discount rate, OpEx savings only';
+
+  // CO2 scenario bar chart
+  var barContainer = document.getElementById('co2-bars');
+  var scenarios = CO2_SCENARIOS;
+  var maxNpv = 0;
+  var npvs = scenarios.map(function(s) {
+    var lt = s.lifetime;
+    var ann = sorbentOpex * (1 - 1 / Math.max(1.01, lt));
+    var n = 0;
+    for (var yy = 1; yy <= 5; yy++) n += ann / Math.pow(1 + discount / 100, yy);
+    if (n > maxNpv) maxNpv = n;
+    return n;
+  });
+  var labels = ['Conservative', 'Base Case', 'Optimistic'];
+  var fills = ['purple', 'orange', 'yellow'];
+  var html = '<div class="bar-chart">';
+  for (var i = 0; i < 3; i++) {
+    var pct = maxNpv > 0 ? (npvs[i] / maxNpv * 100) : 0;
+    var bold = i === co2ScenIdx ? 'color:var(--text);font-weight:700;' : '';
+    html += '<div class="bar-row">';
+    html += '<div class="bar-label" style="' + bold + '">' + labels[i] + '</div>';
+    html += '<div class="bar-track"><div class="bar-fill ' + fills[i] + '" style="width:' + pct.toFixed(0) + '%"></div></div>';
+    html += '<div class="bar-amount" style="' + bold + '">' + fmtM(npvs[i]) + '</div>';
+    html += '</div>';
+  }
+  html += '</div>';
+  barContainer.innerHTML = html;
+
+
+  // Sensitivity analysis
+  buildTornado('co2-tornado', npv, [
+    { label: 'Capture Capacity', lo: co2NpvCalc(capacity*0.8, costPerT, improve, lifetime), hi: co2NpvCalc(capacity*1.2, costPerT, improve, lifetime) },
+    { label: 'DAC Cost', lo: co2NpvCalc(capacity, costPerT*0.8, improve, lifetime), hi: co2NpvCalc(capacity, costPerT*1.2, improve, lifetime) },
+    { label: 'Sorbent OpEx Share', lo: co2NpvCalc(capacity, costPerT, improve, lifetime) * 0.6, hi: co2NpvCalc(capacity, costPerT, improve, lifetime) * 1.4 },
+  ]);
+
+  buildCumChart("co2-cumulative", annSaving, 5, discount);
+}
+
+// ── AEROSPACE (material-property driven) ────────────────
+var AERO_SCENARIOS = [
+  { creep: 10, label: '+10%' },
+  { creep: 20, label: '+20%' },
+  { creep: 40, label: '+40%' },
+];
+var aeroScenIdx = 1;
+
+function setAeroScenario(idx, btn) {
+  aeroScenIdx = idx;
+  document.querySelectorAll('#aero-scenarios .scenario-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  calcAero();
+}
+
+function calcAero() {
+  var scen = AERO_SCENARIOS[aeroScenIdx];
+  var creepImprove = scen.creep;
+  var thermalRating = creepImprove >= 30 ? 'High' : creepImprove >= 15 ? 'Moderate' : 'Marginal';
+  var oxidRating = creepImprove >= 30 ? 'Significantly Improved' : creepImprove >= 15 ? 'Improved' : 'Slightly Improved';
+
+  // User inputs (material/system focused)
+  var components = +(document.getElementById('a_components').value) || 50;
+  var opTemp = +(document.getElementById('a_temp').value) || 1050;
+  var currentLife = Math.max(100, +(document.getElementById('a_life').value) || 10000);
+
+  // Built-in assumptions
+  var partCostK = 25;          // $25K per part replacement (industry benchmark)
+  var hoursPerYear = 6000;     // operating hours per year
+  var discount = 8;            // percent
+  var downtimeFactor = 0.15;   // downtime cost as fraction of replacement cost
+
+  // Material property calculation
+  var newLife = currentLife * (1 + creepImprove / 100);
+
+  // Engineering deltas
+  document.getElementById('aero_creep').innerHTML = '<span class="sign">+</span>' + creepImprove + '%';
+  document.getElementById('aero_creep_sub').textContent = 'At ' + opTemp + '\u00B0C operating temperature';
+  document.getElementById('aero_interval').textContent = newLife.toLocaleString() + ' hrs';
+  document.getElementById('aero_interval_sub').textContent = 'Up from ' + currentLife.toLocaleString() + ' hrs baseline';
+  document.getElementById('aero_thermal').textContent = thermalRating;
+  document.getElementById('aero_oxidation').textContent = oxidRating;
+
+  // Convert service life to years
+  var currentIntervalYrs = currentLife / hoursPerYear;
+  var newIntervalYrs = newLife / hoursPerYear;
+
+  // Annual replacement cost: (components * costPerPart) / interval_years
+  var annualReplaceCurrent = (components * partCostK / 1000) / currentIntervalYrs;
+  var annualReplaceNew = (components * partCostK / 1000) / newIntervalYrs;
+  var replaceSaved = annualReplaceCurrent - annualReplaceNew;
+
+  // Downtime saved
+  var downtimeSaved = replaceSaved * downtimeFactor;
+  var annualTotal = replaceSaved + downtimeSaved;
+
+  // 10-year NPV
+  var npv = 0;
+  for (var y = 1; y <= 10; y++) npv += annualTotal / Math.pow(1 + discount / 100, y);
+
+  // Update economic cards
+  document.getElementById('aero_replace').textContent = fmtM(replaceSaved);
+  document.getElementById('aero_replace_sub').textContent = 'Fewer overhauls per year (' + currentIntervalYrs.toFixed(1) + ' yr cycle to ' + newIntervalYrs.toFixed(1) + ' yr cycle)';
+  document.getElementById('aero_downtime').textContent = fmtM(downtimeSaved);
+  document.getElementById('aero_downtime_sub').textContent = 'Fewer unplanned service events per year';
+  document.getElementById('aero_lifecycle').textContent = fmtM(npv);
+  document.getElementById('aero_lifecycle_sub').textContent = 'NPV at ' + discount + '% discount rate, 10-year horizon';
+
+  // Scenario bar chart
+  var barContainer = document.getElementById('aero-bars');
+  var maxNpv = 0;
+  var npvs = AERO_SCENARIOS.map(function(s) {
+    var nl = currentLife * (1 + s.creep / 100);
+    var niYrs = nl / hoursPerYear;
+    var save = annualReplaceCurrent - (components * partCostK / 1000) / niYrs;
+    var total = save * (1 + downtimeFactor);
+    var n = 0;
+    for (var yy = 1; yy <= 10; yy++) n += total / Math.pow(1 + discount / 100, yy);
+    if (n > maxNpv) maxNpv = n;
+    return n;
+  });
+  var labels = ['Conservative', 'Base Case', 'Optimistic'];
+  var fills = ['purple', 'orange', 'yellow'];
+  var html = '<div class="bar-chart">';
+  for (var i = 0; i < 3; i++) {
+    var pct = maxNpv > 0 ? (npvs[i] / maxNpv * 100) : 0;
+    var bold = i === aeroScenIdx ? 'color:var(--text);font-weight:700;' : '';
+    html += '<div class="bar-row">';
+    html += '<div class="bar-label" style="' + bold + '">' + labels[i] + '</div>';
+    html += '<div class="bar-track"><div class="bar-fill ' + fills[i] + '" style="width:' + pct.toFixed(0) + '%"></div></div>';
+    html += '<div class="bar-amount" style="' + bold + '">' + fmtM(npvs[i]) + '</div>';
+    html += '</div>';
+  }
+  html += '</div>';
+  barContainer.innerHTML = html;
+
+  // Sensitivity analysis
+  buildTornado('aero-tornado', npv, [
+    { label: 'Hot Section Parts', lo: aeroNpvCalc(components*0.8, currentLife, creepImprove), hi: aeroNpvCalc(components*1.2, currentLife, creepImprove) },
+    { label: 'Current Service Life', lo: aeroNpvCalc(components, currentLife*0.8, creepImprove), hi: aeroNpvCalc(components, currentLife*1.2, creepImprove) },
+    { label: 'Part Replacement Cost', lo: npv * 0.8, hi: npv * 1.2 },
+  ]);
+
+  buildCumChart('aero-cumulative', annualTotal, 10, discount);
+}
+
+
+
+
+// ── TORNADO / SENSITIVITY ──────────
+function buildTornado(id, baseNpv, params) {
+  var el = document.getElementById(id);
+  if (!el || baseNpv === 0) { el.innerHTML = ''; return; }
+
+  // Compute swing for each param
+  var data = params.map(function(p) {
+    return { label: p.label, lo: p.lo, hi: p.hi, swing: Math.abs(p.hi - p.lo) };
+  });
+
+  // Sort biggest swing first
+  data.sort(function(a, b) { return b.swing - a.swing; });
+
+  // Max deviation from base for scaling
+  var maxDev = 0;
+  data.forEach(function(d) {
+    maxDev = Math.max(maxDev, Math.abs(d.lo - baseNpv), Math.abs(d.hi - baseNpv));
+  });
+  if (maxDev < 0.001) { el.innerHTML = '<div style="color:var(--dim);font-size:0.8rem;">All inputs have similar sensitivity at current values.</div>'; return; }
+
+  var out = '';
+  data.forEach(function(d) {
+    if (d.swing < 0.001) return; // skip zero-impact inputs
+
+    var negW = Math.abs(Math.min(0, d.lo - baseNpv)) / maxDev * 45;
+    var posW = Math.max(0, d.hi - baseNpv) / maxDev * 45;
+
+    // Handle reversed cases (where reducing input increases NPV)
+    if (d.lo > baseNpv) { negW = 0; posW = Math.max(posW, (d.lo - baseNpv) / maxDev * 45); }
+    if (d.hi < baseNpv) { posW = 0; negW = Math.max(negW, (baseNpv - d.hi) / maxDev * 45); }
+
+    out += '<div class="t-row">';
+    out += '<div class="t-label">' + d.label + '</div>';
+    out += '<div class="t-bars"><div class="t-mid"></div>';
+    if (negW > 0) out += '<div class="t-neg" style="width:' + negW.toFixed(1) + '%"></div>';
+    if (posW > 0) out += '<div class="t-pos" style="width:' + posW.toFixed(1) + '%"></div>';
+    out += '</div>';
+    out += '<div class="t-swing">' + fmtM(d.swing) + '</div>';
+    out += '</div>';
+  });
+
+  out += '<div class="t-legend">';
+  out += '<span><div class="t-dot" style="background:rgba(255,92,92,0.55);"></div> Input -20%</span>';
+  out += '<span><div class="t-dot" style="background:rgba(77,223,128,0.55);"></div> Input +20%</span>';
+  out += '</div>';
+
+  el.innerHTML = out;
+}
+
+function co2NpvCalc(cap, cost, improve, lifetime) {
+  var ann = cap * 1000 * cost / 1e6 * 0.25 * (1 - 1 / Math.max(1.01, lifetime));
+  var n = 0;
+  for (var y = 1; y <= 5; y++) n += ann / Math.pow(1.10, y);
+  return n;
+}
+
+function aeroNpvCalc(parts, life, creep) {
+  var curLife = Math.max(100, life);
+  var newLife = curLife * (1 + creep / 100);
+  var curCost = (parts * 25 / 1000) / (curLife / 6000);
+  var newCost = (parts * 25 / 1000) / (newLife / 6000);
+  var total = (curCost - newCost) * 1.15;
+  var n = 0;
+  for (var y = 1; y <= 10; y++) n += total / Math.pow(1.08, y);
+  return n;
+}
+
+function buildCumChart(containerId, annualSaving, years, discount) {
+  var el = document.getElementById(containerId);
+  var cumData = [];
+  var cum = 0;
+  for (var y = 1; y <= years; y++) {
+    cum += annualSaving / Math.pow(1 + discount / 100, y);
+    cumData.push(cum);
+  }
+  var maxCum = cumData[cumData.length - 1];
+  if (maxCum <= 0) { el.innerHTML = ''; return; }
+  
+  var h = '<div class="cum-label">Cumulative NPV by Year</div>';
+  h += '<div class="cum-bars">';
+  for (var y = 0; y < years; y++) {
+    var pct = (cumData[y] / maxCum * 100).toFixed(0);
+    var label = y === years - 1 ? fmtM(cumData[y]) : '';
+    h += '<div class="cum-bar" style="height:' + pct + '%">';
+    if (label) h += '<div class="cum-bar-tip">' + label + '</div>';
+    h += '</div>';
+  }
+  h += '</div>';
+  h += '<div class="cum-axis"><span>Yr 1</span><span>Yr ' + years + '</span></div>';
+  el.innerHTML = h;
+}
+
+// ── HEATMAPS ────────────────────
+function buildHeatmap(containerId, cols, rows, data) {
+  var grid = document.getElementById(containerId);
+  grid.innerHTML = '';
+
+  var corner = document.createElement('div');
+  grid.appendChild(corner);
+
+  cols.forEach(function(c) {
+    var el = document.createElement('div');
+    el.className = 'hm-col-label';
+    el.textContent = c;
+    grid.appendChild(el);
+  });
+
+  rows.forEach(function(row, ri) {
+    var label = document.createElement('div');
+    label.className = 'hm-row-label';
+    label.textContent = row;
+    grid.appendChild(label);
+
+    cols.forEach(function(col, ci) {
+      var val = data[ri][ci];
+      var cell = document.createElement('div');
+      cell.className = 'hm-cell';
+      var colors = [
+        'rgba(77,223,128,0.85)',
+        'rgba(150,210,90,0.8)',
+        'rgba(255,225,0,0.85)',
+        'rgba(255,168,0,0.85)',
+        'rgba(255,92,92,0.85)',
+      ];
+      var labels = ['Low', 'Low-Med', 'Med', 'Med-High', 'High'];
+      cell.style.background = colors[val];
+      cell.style.color = 'rgba(0,0,0,0.8)';
+      cell.textContent = labels[val];
+      cell.title = row + ' / ' + col + ': ' + labels[val] + ' risk';
+      grid.appendChild(cell);
+    });
+  });
+}
+
+buildHeatmap('co2-heatmap',
+  ['Capacity Fade', 'Humidity Degr.', 'Contam. Poisoning', 'Regen Energy'],
+  ['MOFs', 'Zeolites', 'Amine-func.', 'Polymeric'],
+  [
+    [2, 3, 2, 1],
+    [1, 1, 2, 3],
+    [3, 4, 3, 2],
+    [2, 2, 1, 2],
+  ]
+);
+
+buildHeatmap('aero-heatmap',
+  ['Thermal Fatigue', 'Creep/Rupture', 'Oxidation', 'Corrosion', 'Fretting/Wear', 'Embrittlement'],
+  ['Ni Superalloys', 'Ti Alloys', 'Ceramic Coatings', 'Polymer Comp.'],
+  [
+    [2, 3, 2, 1, 2, 1],
+    [1, 1, 3, 2, 2, 3],
+    [1, 0, 1, 0, 4, 2],
+    [4, 0, 0, 1, 1, 3],
+  ]
+);
+
+// ── EXPORT ──────────────────────────────────────────────
+function doExport() {
+  var isCO2 = document.getElementById('co2').classList.contains('active');
+  var date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  var rows = [];
+  var title, scenario, inputs, metrics;
+
+  if (isCO2) {
+    var scenLabels = ['Conservative', 'Base Case', 'Optimistic'];
+    var co2ScenEl = document.querySelector('#co2-scenarios .scenario-btn.active');
+    scenario = co2ScenEl ? co2ScenEl.querySelector('strong') ? co2ScenEl.querySelector('strong').textContent : co2ScenEl.textContent.trim().split('\n')[0] : 'Base Case';
+    title = 'CO\u2082 Capture ROI Summary';
+    inputs = [
+      ['Capture Capacity', document.getElementById('c_cap').value + ' kt/yr'],
+      ['DAC Cost', '$' + document.getElementById('c_cost').value + '/t'],
+      ['Plant CapEx', '$' + document.getElementById('c_capex_in').value + 'M'],
+      ['Scenario', scenario],
+    ];
+    metrics = [
+      ['Sorbent Capacity Improvement', document.getElementById('co2_cap').textContent.replace(/[^+\-\d%]/g, '') || ''],
+      ['Sorbent Lifetime Multiplier', document.getElementById('co2_life').textContent],
+      ['Regeneration Energy Delta', document.getElementById('co2_regen').textContent.replace(/[^+\-\u2212\d%]/g, '') || ''],
+      ['Stability Rating', document.getElementById('co2_stability').textContent],
+      ['CapEx Reduction', document.getElementById('co2_capex').textContent.replace(/[^~\d%]/g, '') || ''],
+      ['CapEx Savings Detail', document.getElementById('co2_capex_sub').textContent],
+      ['Annual OpEx Savings', document.getElementById('co2_opex').textContent],
+      ['5-Year NPV (OpEx)', document.getElementById('co2_npv').textContent],
+    ];
+  } else {
+    title = 'Aerospace Thermal Coating ROI Summary';
+    var aeroScenEl = document.querySelector('#aero-scenarios .scenario-btn.active');
+    scenario = aeroScenEl ? aeroScenEl.textContent.trim().split('\n')[0] : 'Base Case';
+    inputs = [
+      ['Hot Section Components', document.getElementById('a_components').value + ' parts'],
+      ['Operating Temperature', document.getElementById('a_temp').value + '\u00B0C'],
+      ['Current Service Life', Number(document.getElementById('a_life').value).toLocaleString() + ' hrs'],
+      ['Scenario', scenario],
+    ];
+    metrics = [
+      ['Creep Life Improvement', document.getElementById('aero_creep').textContent.replace(/[^+\-\d%]/g, '') || ''],
+      ['Operating Condition', document.getElementById('aero_creep_sub').textContent],
+      ['New Service Interval', document.getElementById('aero_interval').textContent],
+      ['Interval Change', document.getElementById('aero_interval_sub').textContent],
+      ['Thermal Rating', document.getElementById('aero_thermal').textContent],
+      ['Oxidation Resistance', document.getElementById('aero_oxidation').textContent],
+      ['Annual Replacement Savings', document.getElementById('aero_replace').textContent],
+      ['Annual Downtime Savings', document.getElementById('aero_downtime').textContent],
+      ['10-Year NPV', document.getElementById('aero_lifecycle').textContent],
+    ];
+  }
+
+  var inputRows = inputs.map(function(r) {
+    return '<tr><td class="label">' + r[0] + '</td><td class="val">' + r[1] + '</td></tr>';
+  }).join('');
+
+  var metricRows = metrics.map(function(r) {
+    return '<tr><td class="label">' + r[0] + '</td><td class="val">' + r[1] + '</td></tr>';
+  }).join('');
+
+  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+    '<title>' + title + '</title>' +
+    '<style>' +
+    'body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;margin:0;padding:40px 48px;color:#111;background:#fff;font-size:14px;line-height:1.6;}' +
+    'h1{font-size:22px;font-weight:700;margin:0 0 4px;color:#0a0a0a;}' +
+    '.subtitle{font-size:13px;color:#555;margin-bottom:28px;}' +
+    '.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#888;margin:24px 0 8px;border-bottom:1px solid #e5e5e5;padding-bottom:4px;}' +
+    'table{width:100%;border-collapse:collapse;}' +
+    'tr:nth-child(even){background:#f9f9f9;}' +
+    'td{padding:8px 10px;font-size:13.5px;}' +
+    'td.label{color:#444;width:55%;}' +
+    'td.val{font-weight:600;color:#111;text-align:right;}' +
+    '.footer{margin-top:36px;padding-top:12px;border-top:1px solid #e5e5e5;font-size:11px;color:#999;}' +
+    '.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:0.04em;background:#f0e6ff;color:#7b00c2;margin-left:8px;vertical-align:middle;}' +
+    '@media print{body{padding:24px 32px;}@page{margin:1.2cm;}}' +
+    '</style></head><body>' +
+    '<h1>Chemia Discovery <span class="badge">' + (isCO2 ? 'CO\u2082 Capture' : 'Aerospace') + '</span></h1>' +
+    '<div class="subtitle">' + title + ' &nbsp;&middot;&nbsp; Generated ' + date + '</div>' +
+    '<div class="section-title">Your Inputs</div>' +
+    '<table>' + inputRows + '</table>' +
+    '<div class="section-title">Results</div>' +
+    '<table>' + metricRows + '</table>' +
+    '<div class="footer">All outputs are scenario models based on published benchmarks and your inputs, not guaranteed outcomes. &copy; Chemia Discovery ' + new Date().getFullYear() + '</div>' +
+    '</body></html>';
+
+  var win = window.open('', '_blank', 'width=760,height=900');
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(function() { win.print(); }, 400);
+}
+
+// INIT
+calcCO2();
+calcAero();
+</script>
+</body>
+</html>
