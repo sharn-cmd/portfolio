@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sharn Cheema</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #06060d;
+      --bg2: #0c0c18;
+      --bg3: #131322;
+      --border: rgba(200, 190, 170, 0.1);
+      --border2: rgba(200, 190, 170, 0.18);
+      --text: #e5e2da;
+      --muted: #6a6878;
+      --muted2: #9a98aa;
+      --gold: #c9a96e;
+      --gold-dim: #7a6540;
+      --white: #f4f2ec;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 22px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to bottom, rgba(6, 6, 13, 0.95), transparent);
+      backdrop-filter: blur(2px);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.08);
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted2);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold);
+    }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 48px 80px;
+      position: relative;
+    }
+
+    .hero-label {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.3s forwards;
+    }
+
+    .hero-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(72px, 10vw, 128px);
+      font-weight: 300;
+      line-height: 0.92;
+      letter-spacing: -0.01em;
+      color: var(--white);
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.5s forwards;
+    }
+
+    .hero-name em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hero-sub {
+      margin-top: 28px;
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--muted2);
+      max-width: 480px;
+      line-height: 1.8;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.7s forwards;
+    }
+
+    .hero-cta {
+      margin-top: 40px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.9s forwards;
+    }
+
+    .btn {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 14px 28px;
+      border: 1px solid var(--gold-dim);
+      color: var(--gold);
+      text-decoration: none;
+      transition: all 0.3s;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: rgba(201, 169, 110, 0.08);
+      border-color: var(--gold);
+    }
+
+    .hero-contact {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hero-contact a {
+      font-size: 12px;
+      color: var(--muted2);
+      text-decoration: none;
+      transition: color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-contact a:hover {
+      color: var(--gold);
+    }
+
+    .hero-contact a::after {
+      content: '\2197';
+      font-size: 11px;
+      color: var(--muted);
+      transition: color 0.2s, transform 0.2s;
+    }
+
+    .hero-contact a:hover::after {
+      color: var(--gold);
+      transform: translate(2px, -2px);
+    }
+
+    .hero-side {
+      position: absolute;
+      right: 48px;
+      bottom: 80px;
+      writing-mode: vertical-rl;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-side::before {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 60px;
+      background: var(--gold-dim);
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 120px 48px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 56px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .section-label::after {
+      content: '';
+      display: block;
+      height: 1px;
+      width: 40px;
+      background: var(--gold-dim);
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(40px, 5vw, 64px);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--white);
+      margin-bottom: 24px;
+    }
+
+    .section-title em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border2), transparent);
+      margin: 0 48px;
+    }
+
+    /* ABOUT */
+    #about {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .about-text {
+      font-size: 16px;
+      font-weight: 300;
+      color: var(--muted2);
+      line-height: 1.9;
+      margin-bottom: 20px;
+    }
+
+    .about-text strong {
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .about-stats {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      border: 1px solid var(--border);
+    }
+
+    .stat {
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px;
+      font-weight: 300;
+      color: var(--gold);
+      line-height: 1;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+      display: block;
+    }
+
+    .skills-section {
+      margin-top: 40px;
+    }
+
+    .skills-section h4 {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .skills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .skill-tag {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      color: var(--muted2);
+      background: var(--bg2);
+      transition: all 0.2s;
+    }
+
+    .skill-tag:hover {
+      border-color: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    /* EXPERIENCE */
+    #experience {
+      background: var(--bg2);
+    }
+
+    .exp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      margin-top: 16px;
+    }
+
+    .exp-card {
+      background: var(--bg2);
+      padding: 40px;
+      transition: background 0.3s;
+    }
+
+    .exp-card:hover {
+      background: var(--bg3);
+    }
+
+    .exp-company {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+
+    .exp-role {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .exp-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 24px;
+      display: block;
+    }
+
+    .exp-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .exp-bullets li {
+      font-size: 13px;
+      color: var(--muted2);
+      line-height: 1.6;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .exp-bullets li::before {
+      content: '·';
+      position: absolute;
+      left: 0;
+      color: var(--gold-dim);
+      font-size: 14px;
+      top: 0;
+      line-height: 1.6;
+    }
+
+    /* PROJECTS */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      margin-top: 8px;
+    }
+
+    .project-card {
+      background: var(--bg);
+      padding: 48px;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.35s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--gold-dim), transparent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+
+    .project-card:hover {
+      background: var(--bg2);
+    }
+
+    .project-card:hover::after {
+      transform: scaleX(1);
+    }
+
+    .project-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 48px;
+      font-weight: 300;
+      color: var(--bg3);
+      line-height: 1;
+      margin-bottom: 24px;
+      transition: color 0.3s;
+    }
+
+    .project-card:hover .project-num {
+      color: rgba(201, 169, 110, 0.12);
+    }
+
+    .project-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 400;
+      color: var(--white);
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    .project-desc {
+      font-size: 13px;
+      color: var(--muted2);
+      line-height: 1.75;
+      flex-grow: 1;
+      margin-bottom: 28px;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .project-tag {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .project-link {
+      margin-top: 20px;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: gap 0.2s;
+    }
+
+    .project-link:hover {
+      gap: 14px;
+    }
+
+    /* Featured project spans 2 cols */
+    .project-card.featured {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    /* Wide card spans 2 cols (for last odd card) */
+    .project-card.wide {
+      grid-column: span 2;
+    }
+
+    /* ACADEMIC */
+    #academic {
+      background: var(--bg2);
+    }
+
+    .academic-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 16px;
+    }
+
+    .academic-card {
+      border: 1px solid var(--border);
+      padding: 40px;
+      background: var(--bg);
+      transition: border-color 0.3s;
+    }
+
+    .academic-card:hover {
+      border-color: var(--gold-dim);
+    }
+
+    .academic-type {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .academic-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--white);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .academic-desc {
+      font-size: 13px;
+      color: var(--muted2);
+      line-height: 1.7;
+    }
+
+    /* EDUCATION */
+    #education {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .edu-block {
+      border-left: 1px solid var(--border);
+      padding-left: 32px;
+      margin-top: 16px;
+    }
+
+    .edu-degree {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 300;
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+
+    .edu-school {
+      font-size: 13px;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .edu-date {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .course-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+    }
+
+    .course-tag {
+      font-size: 11px;
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      color: var(--muted2);
+      background: var(--bg2);
+    }
+
+    /* CONTACT */
+    #contact {
+      padding: 120px 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: end;
+      border-top: 1px solid var(--border);
+    }
+
+    .contact-big {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(48px, 6vw, 80px);
+      font-weight: 300;
+      color: var(--white);
+      line-height: 1.1;
+    }
+
+    .contact-big em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 40px;
+    }
+
+    .contact-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--muted2);
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+
+    .contact-link:hover {
+      color: var(--gold);
+    }
+
+    .contact-link span:last-child {
+      font-size: 18px;
+      color: var(--muted);
+      transition: color 0.2s, transform 0.2s;
+    }
+
+    .contact-link:hover span:last-child {
+      color: var(--gold);
+      transform: translate(4px, -4px);
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 32px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+    }
+
+    footer p {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav {
+        padding: 20px 24px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      section {
+        padding: 80px 24px;
+      }
+
+      #hero {
+        padding: 0 24px 60px;
+      }
+
+      #about {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .exp-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .project-card.featured {
+        grid-column: span 1;
+        grid-template-columns: 1fr;
+      }
+
+      .project-card.wide {
+        grid-column: span 1;
+      }
+
+      .academic-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #education {
+        grid-template-columns: 1fr;
+      }
+
+      #contact {
+        grid-template-columns: 1fr;
+      }
+
+      .divider {
+        margin: 0 24px;
+      }
+
+      .hero-side {
+        display: none;
+      }
+    }
+
+    button.project-link {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-left">
+      <img class="nav-avatar"
+        src="data:image/jpeg;base64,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"
+        alt="Sharn Cheema">
+      <a href="#hero" class="nav-logo">Sharn Cheema</a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#academic">Research</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <p class="hero-label">Physics &amp; Astronomy · Mathematics · Aerospace Engineering</p>
+    <h1 class="hero-name">Sharn<br><em>Cheema</em></h1>
+    <p class="hero-sub">
+      University of Waterloo honours student with hands-on aerospace
+      industry experience at Bombardier and Pratt &amp; Whitney.
+      Building at the intersection of rigorous physics and real hardware.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn">View Work</a>
+      <div class="hero-contact">
+        <a href="mailto:sharncheema0@gmail.com">sharncheema0@gmail.com</a>
+        <a href="mailto:s24cheem@uwaterloo.ca">s24cheem@uwaterloo.ca</a>
+      </div>
+    </div>
+    <div class="hero-side">University of Waterloo · 647-425-0122</div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div>
+      <p class="section-label">About</p>
+      <h2 class="section-title">Physics &amp; math,<br><em>applied</em>.</h2>
+    </div>
+    <div class="reveal">
+      <p class="about-text">
+        I'm a <strong>Mathematics, Physics &amp; Astronomy</strong> student at the University of Waterloo.
+        My co-op terms have been in aerospace data work at <strong>Pratt &amp; Whitney</strong> and
+        <strong>Bombardier</strong>, turning messy operational data into something engineers and
+        directors can act on. I like understanding the physics of a problem before writing
+        code for it.
+      </p>
+      <div class="about-stats">
+        <div class="stat"><span class="stat-num">$1M+</span><span class="stat-label">Repair costs surfaced at
+            P&amp;W</span></div>
+        <div class="stat"><span class="stat-num">3</span><span class="stat-label">Aerospace industry co-ops</span></div>
+        <div class="stat"><span class="stat-num">2</span><span class="stat-label">Research publications</span></div>
+        <div class="stat"><span class="stat-num">4+</span><span class="stat-label">Years applied math &amp;
+            physics</span></div>
+      </div>
+      <div class="skills-section" style="margin-top:40px;">
+        <h4>Engineering &amp; Analysis</h4>
+        <div class="skills-grid">
+          <span class="skill-tag">Python</span><span class="skill-tag">MATLAB</span>
+          <span class="skill-tag">LabVIEW</span><span class="skill-tag">NumPy / SciPy</span>
+          <span class="skill-tag">Pandas</span><span class="skill-tag">Power BI</span>
+          <span class="skill-tag">Thermodynamics</span><span class="skill-tag">Fluid Mechanics</span>
+        </div>
+      </div>
+      <div class="skills-section" style="margin-top:20px;">
+        <h4>Design &amp; Software</h4>
+        <div class="skills-grid">
+          <span class="skill-tag">HTML / CSS / JS</span><span class="skill-tag">Figma</span>
+          <span class="skill-tag">Power Automate</span><span class="skill-tag">SQL</span>
+          <span class="skill-tag">DAX</span><span class="skill-tag">ETL Pipelines</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <p class="section-label">Experience</p>
+    <h2 class="section-title" style="max-width:600px">Industry,<br><em>not just coursework</em>.</h2>
+    <div class="exp-grid" style="margin-top:56px;">
+      <div class="exp-card reveal">
+        <p class="exp-role">UI/UX Engineering Intern</p>
+        <h3 class="exp-company">Chemia Discovery</h3>
+        <span class="exp-date">February – April 2026</span>
+        <ul class="exp-bullets">
+          <li>Designed an interactive ROI calculator dashboard in HTML/CSS/JS modeling cost savings for CO2 capture and
+            aerospace clients</li>
+          <li>Translated complex domain-specific engineering formulas into polished, user-facing interfaces</li>
+          <li>Iterated through multiple stakeholder review cycles with the CEO, maintaining brand consistency and
+            technical accuracy</li>
+        </ul>
+      </div>
+      <div class="exp-card reveal" style="transition-delay:0.15s">
+        <p class="exp-role">Data Analyst &amp; Project Engineer</p>
+        <h3 class="exp-company">Bombardier Aerospace</h3>
+        <span class="exp-date">August 2023 – April 2024</span>
+        <ul class="exp-bullets">
+          <li>Led intern project team as PM, scoping an AI-powered solution to improve NCMS defect-tracking</li>
+          <li>Processed hundreds of GCU .csv files in Python to generate voltage-vs-time performance charts, identifying
+            supplier discrepancies</li>
+          <li>Built real-time dashboards integrating aircraft maintenance, supply chain, and budget streams for live
+            fleet tracking</li>
+          <li>Automated workflow tools with Power Automate, reducing missed deadlines in engineering director meetings
+          </li>
+        </ul>
+      </div>
+      <div class="exp-card reveal" style="transition-delay:0.3s">
+        <p class="exp-role">Supply Chain Data Analyst</p>
+        <h3 class="exp-company">Pratt &amp; Whitney Canada</h3>
+        <span class="exp-date">January – April 2023</span>
+        <ul class="exp-bullets">
+          <li>Analyzed jet engine component data using MTBF, MTTR, and defect rates to identify failure patterns</li>
+          <li>Uncovered $1M+ in excess repair costs by cross-referencing supplier performance and part turnaround data
+          </li>
+          <li>Built Power BI dashboards for engine part performance and supplier health, presenting to cross-functional
+            teams</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <p class="section-label">Projects</p>
+    <h2 class="section-title">Things I've<br><em>built</em>.</h2>
+
+    <div class="projects-grid" style="margin-top:56px;">
+
+      <!-- 01 Featured -->
+      <div class="project-card featured reveal">
+        <div>
+          <p class="project-num">01</p>
+          <h3 class="project-title">GCU Performance Analysis Dashboard</h3>
+          <p class="project-desc">
+            A dark, interactive dashboard built to analyze Generator Control Unit data from
+            Bombardier's fleet. Processed hundreds of raw .csv files using Python, generating
+            voltage-vs-time performance charts to surface supplier discrepancies and inform
+            engineering corrective actions.
+          </p>
+          <div class="project-tags">
+            <span class="project-tag">Python</span>
+            <span class="project-tag">Chart.js</span>
+            <span class="project-tag">CSV Processing</span>
+            <span class="project-tag">Bombardier</span>
+          </div>
+          <button class="project-link" data-key="gcu" onclick="openProject('gcu')">Open Project &#8594;</button>
+        </div>
+        <div>
+          <p class="project-desc" style="font-size:14px;">
+            Built during my Bombardier co-op to replace a manual, error-prone review
+            process. Each unit's voltage signature reveals calibration drift, overvoltage
+            events, and abnormal response curves invisible in raw spreadsheet form.
+          </p>
+          <p class="project-desc" style="font-size:13px; margin-top:16px; font-style:italic;">
+            The analysis directly supported engineering corrective actions and supplier
+            performance reviews.
+          </p>
+        </div>
+      </div>
+
+      <!-- 02 -->
+      <div class="project-card reveal" style="transition-delay:0.1s">
+        <p class="project-num">02</p>
+        <h3 class="project-title">Elixir ROI Calculator</h3>
+        <p class="project-desc">
+          An interactive ROI calculator built for Chemia Discovery's Elixir
+          materials platform. Models cost savings for CO2 capture sorbents
+          and aerospace coatings with sector toggling, scenario presets,
+          and a 10-year NPV chart. Single HTML file, no backend.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">HTML/CSS/JS</span>
+          <span class="project-tag">ROI Modeling</span>
+          <span class="project-tag">UI/UX</span>
+          <span class="project-tag">Chemia</span>
+        </div>
+        <button class="project-link" data-key="roi" onclick="openProject('roi')">Open Project &#8594;</button>
+      </div>
+
+      <!-- 03 -->
+      <div class="project-card reveal" style="transition-delay:0.1s">
+        <p class="project-num">03</p>
+        <h3 class="project-title">Operational Excellence Platform</h3>
+        <p class="project-desc">
+          A real-time operations dashboard integrating aircraft maintenance, supply chain,
+          and budget data streams. Built for Bombardier's BUSA engineering program to track
+          live fleet restrictions and modification status.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">HTML/CSS/JS</span>
+          <span class="project-tag">Real-time Data</span>
+          <span class="project-tag">Dashboard</span>
+          <span class="project-tag">Bombardier</span>
+        </div>
+        <button class="project-link" data-key="ops" onclick="openProject('ops')">Open Project &#8594;</button>
+      </div>
+
+      <!-- 04 -->
+      <div class="project-card reveal" style="transition-delay:0.2s">
+        <p class="project-num">04</p>
+        <h3 class="project-title">US Aviation Fleet SQL Sandbox</h3>
+        <p class="project-desc">
+          An interactive in-browser SQL environment built on the US aviation fleet dataset.
+          Write and execute queries against real aircraft registry data with syntax highlighting
+          and result visualization. No backend required.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">SQL.js</span>
+          <span class="project-tag">Aviation Data</span>
+          <span class="project-tag">Browser App</span>
+        </div>
+        <button class="project-link" data-key="sql" onclick="openProject('sql')">Open Project &#8594;</button>
+      </div>
+
+      <!-- 05 -->
+      <div class="project-card reveal" style="transition-delay:0.1s">
+        <p class="project-num">05</p>
+        <h3 class="project-title">Gravitational Lensing Simulation</h3>
+        <p class="project-desc">
+          PHYS 349 computational physics project: a numerical simulation of gravitational
+          lensing. Implemented ray-tracing through curved spacetime metrics, generating
+          deflection maps and Einstein ring visualizations for point-mass and extended
+          mass distributions.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">Python</span>
+          <span class="project-tag">Numerical Methods</span>
+          <span class="project-tag">General Relativity</span>
+          <span class="project-tag">PHYS 349</span>
+        </div>
+        <button class="project-link" data-key="phys" onclick="openProject('phys')">Open Project &#8594;</button>
+      </div>
+
+      <!-- 06 -->
+      <div class="project-card reveal" style="transition-delay:0.2s">
+        <p class="project-num">06</p>
+        <h3 class="project-title">ADAGENIX Health App UI/UX</h3>
+        <p class="project-desc">
+          Full UI/UX design for a mobile health record application linked to Ontario health
+          cards. Led concept through delivery at Technnovation. Includes onboarding via card
+          scan, appointment tracking, and vaccination record management. Designed for iOS.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">Figma</span>
+          <span class="project-tag">UI/UX</span>
+          <span class="project-tag">Mobile</span>
+          <span class="project-tag">Healthtech</span>
+        </div>
+        <button class="project-link" data-key="app" onclick="openProject('app')">Open Project &#8594;</button>
+      </div>
+
+      <!-- 07 Wide (no empty square) -->
+      <div class="project-card reveal" style="transition-delay:0.15s">
+        <p class="project-num">07</p>
+        <h3 class="project-title">Engineering Tea: Bombardier Newsletter</h3>
+        <p class="project-desc">
+          Founded and served as Editor-in-Chief of Bombardier's internal engineering newsletter,
+          covering GRE acoustic testing, cost reduction workshops, and team culture across
+          multiple issues. Managed contributing writers, photographers, and layout.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">Editorial</span>
+          <span class="project-tag">Leadership</span>
+          <span class="project-tag">Aerospace Culture</span>
+          <span class="project-tag">Bombardier</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:20px; align-items:flex-start;">
+          <button class="project-link" data-key="mag1" onclick="openProject('mag1')">Open Issue 1 &#8594;</button>
+          <button class="project-link" data-key="mag2" onclick="openProject('mag2')">Open Issue 2 &#8594;</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ACADEMIC -->
+  <section id="academic" style="background: var(--bg2);">
+    <p class="section-label">Research</p>
+    <h2 class="section-title">Academic<br><em>work</em>.</h2>
+    <div class="academic-grid" style="margin-top:56px;">
+      <div class="academic-card reveal">
+        <p class="academic-type">Research Paper · Astrophysics</p>
+        <h3 class="academic-title">Evidence for the Collisionless Nature of Dark Matter</h3>
+        <p class="academic-desc">
+          Investigates dark matter behaviour through galaxy cluster mergers (Bullet Cluster,
+          MACS J0025, Abell 520), halo ellipticity measurements, and N-body simulations.
+          Derives constraints on self-interaction cross-section σ/m &lt; 1 cm²/g.
+          Written in AASTeX for the University of Waterloo Department of Physics and Astronomy.
+        </p>
+        <div class="project-tags" style="margin-top:20px;">
+          <span class="project-tag">Dark Matter</span>
+          <span class="project-tag">Gravitational Lensing</span>
+          <span class="project-tag">ΛCDM</span>
+          <span class="project-tag">AASTeX</span>
+        </div>
+        <button class="project-link" data-key="paper" onclick="openProject('paper')" style="margin-top:20px;">Open Paper
+          &#8594;</button>
+      </div>
+      <div class="academic-card reveal" style="transition-delay:0.15s">
+        <p class="academic-type">Research Poster · Astrophysics</p>
+        <h3 class="academic-title">Dark Matter Collisionlessness: Conference Poster</h3>
+        <p class="academic-desc">
+          Full academic poster summarizing multi-wavelength observational evidence for
+          collisionless dark matter. Presents key findings from three galaxy cluster merger
+          cases, constraint analysis, and implications for WIMP and SIDM particle physics models.
+        </p>
+        <div class="project-tags" style="margin-top:20px;">
+          <span class="project-tag">Poster Design</span>
+          <span class="project-tag">Cluster Mergers</span>
+          <span class="project-tag">Self-Interacting DM</span>
+          <span class="project-tag">UWaterloo</span>
+        </div>
+        <button class="project-link" data-key="poster" onclick="openProject('poster')" style="margin-top:20px;">Open
+          Poster &#8594;</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- EDUCATION -->
+  <section id="education" style="padding:120px 48px;">
+    <div>
+      <p class="section-label">Education</p>
+      <h2 class="section-title">Where<br><em>it started</em>.</h2>
+    </div>
+    <div class="reveal">
+      <div class="edu-block">
+        <h3 class="edu-degree">BSc Honours, Mathematics, Physics &amp; Astronomy</h3>
+        <p class="edu-school">University of Waterloo</p>
+        <p class="edu-date">2021 – Present</p>
+        <p style="font-size:13px; color:var(--muted2); margin-bottom:16px;">Relevant Coursework:</p>
+        <div class="course-grid">
+          <span class="course-tag">Classical Mechanics</span>
+          <span class="course-tag">Thermodynamics &amp; Stat Mech</span>
+          <span class="course-tag">Fluid Mechanics</span>
+          <span class="course-tag">Electrodynamics</span>
+          <span class="course-tag">Mathematical Physics</span>
+          <span class="course-tag">Computational Physics</span>
+          <span class="course-tag">Experimental Physics Lab</span>
+        </div>
+      </div>
+      <div style="margin-top:48px; padding:32px; border:1px solid var(--border); background:var(--bg2);">
+        <p
+          style="font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:16px;">
+          Additional Experience</p>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+          <div>
+            <p style="font-size:13px; color:var(--text); margin-bottom:4px;">Habitat for Humanity ReStore</p>
+            <p style="font-size:11px; color:var(--muted);">Floor Volunteer · 2026 – Present</p>
+          </div>
+          <div>
+            <p style="font-size:13px; color:var(--text); margin-bottom:4px;">H2O 4 ALL Initiative</p>
+            <p style="font-size:11px; color:var(--muted);">Engineering Volunteer · Dominican Republic · 2025</p>
+          </div>
+          <div>
+            <p style="font-size:13px; color:var(--text); margin-bottom:4px;">Bombardier: Bring Your Kids to Work Day</p>
+            <p style="font-size:11px; color:var(--muted);">Education Volunteer · 2025</p>
+          </div>
+          <div>
+            <p style="font-size:13px; color:var(--text); margin-bottom:4px;">Pratt &amp; Whitney, 38th Supplier Forum
+            </p>
+            <p style="font-size:11px; color:var(--muted);">Event Volunteer · 2023</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div>
+      <h2 class="contact-big">Let's<br><em>talk</em>.</h2>
+      <p style="font-size:14px; color:var(--muted2); margin-top:20px; max-width:360px; line-height:1.8;">
+        Open to internship and co-op opportunities in propulsion, aerospace engineering,
+        and data-driven hardware development.
+      </p>
+    </div>
+    <div class="reveal">
+      <div class="contact-links">
+        <a href="mailto:sharncheema0@gmail.com" class="contact-link">
+          <span>sharncheema0@gmail.com</span><span>&#8599;</span>
+        </a>
+        <a href="mailto:s24cheem@uwaterloo.ca" class="contact-link">
+          <span>s24cheem@uwaterloo.ca</span><span>&#8599;</span>
+        </a>
+        <a href="tel:6474250122" class="contact-link">
+          <span>647-425-0122</span><span>&#8599;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Sharn Cheema · Physics &amp; Astronomy · University of Waterloo</p>
+    <p>647-425-0122</p>
+  </footer>
+
+
+
+  <!-- PROJECT MODAL -->
+  <div id="project-modal"
+    style="display:none; position:fixed; inset:0; z-index:9000; background:rgba(6,6,13,0.96); flex-direction:column;">
+    <div
+      style="display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid rgba(200,190,170,0.12);">
+      <span id="modal-title"
+        style="font-family:'Cormorant Garamond',serif; font-size:18px; color:#f4f2ec; letter-spacing:0.04em;"></span>
+      <button onclick="closeProject()"
+        style="background:none; border:1px solid rgba(200,190,170,0.2); color:#9a98aa; padding:8px 16px; cursor:pointer; font-size:11px; letter-spacing:0.15em; text-transform:uppercase; transition:all 0.2s;"
+        onmouseover="this.style.color='#c9a96e'" onmouseout="this.style.color='#9a98aa'">Close ✕</button>
+    </div>
+    <iframe id="project-frame" style="flex:1; border:none; width:100%; height:100%;"></iframe>
+  </div>
+
+  <script>
+    /* ════════════════════════════════════════════════════════════════════════════
+       PROJECT FILES - point each project at the file you want it to open.
+    
+       STRUCTURE: keep your files in a "projects" folder next to this HTML file:
+    
+         Sharn_Cheema.html
+         projects/
+           gcu_dashboard.html
+           roi_calculator.html
+           operational_excellence.html
+           sql_sandbox.html
+           adagenix_app.html
+           gravitational_lensing.html
+           engineering_tea_1.pdf
+           engineering_tea_2.pdf
+           dark_matter_paper.pdf
+           dark_matter_poster.pdf
+    
+       To add or replace a file: drop it into the projects/ folder and update the
+       matching "path" below. To temporarily disable a project's Open button, set
+       its path to '' (empty string) - the button stays visible but does nothing.
+       ════════════════════════════════════════════════════════════════════════════ */
+
+    const PROJECT_FILES = {
+
+      /* ── GCU Performance Dashboard (HTML) ───────────────────────────────────── */
+      gcu: { type: 'html', path: 'projects/gcu_dashboard.html' },
+
+      /* ── Elixir ROI Calculator (HTML) ───────────────────────────────────────── */
+      /* DROP YOUR FILE INTO projects/                                             */
+      roi: { type: 'html', path: 'projects/roi_calculatorr.html' },
+
+      /* ── Operational Excellence Platform (HTML) ─────────────────────────────── */
+      /* NOTE: prior content was reported as not rendering correctly.              */
+      /* Replace the file in projects/ or update the path below.                   */
+      ops: { type: 'html', path: 'projects/operational_excellence.html' },
+
+      /* ── US Aviation Fleet SQL Sandbox (HTML) ───────────────────────────────── */
+      sql: { type: 'html', path: 'projects/sql_sandbox.html' },
+
+      /* ── ADAGENIX Health App (HTML) ─────────────────────────────────────────── */
+      /* DROP YOUR FILE INTO projects/ AND THE PATH BELOW WILL FIND IT             */
+      app: { type: 'html', path: 'projects/adagenix_app.html' },
+
+      /* ── Gravitational Lensing Simulation (HTML) ────────────────────────────── */
+      phys: { type: 'html', path: 'projects/gravitational_lensing.html' },
+
+      /* ── Engineering Tea Magazine - Issue 1 (PDF) ───────────────────────────── */
+      /* DROP YOUR FILE INTO projects/                                             */
+      mag1: { type: 'pdf', path: 'projects/engineering_tea_1.pdf' },
+
+      /* ── Engineering Tea Magazine - Issue 2 (PDF) ───────────────────────────── */
+      /* DROP YOUR FILE INTO projects/                                             */
+      mag2: { type: 'pdf', path: 'projects/engineering_tea_2.pdf' },
+
+      /* ── Dark Matter Research Paper (PDF) ───────────────────────────────────── */
+      /* DROP YOUR FILE INTO projects/                                             */
+      paper: { type: 'pdf', path: 'projects/dark_matter_paper.pdf' },
+
+      /* ── Dark Matter Conference Poster (PDF) ────────────────────────────────── */
+      /* DROP YOUR FILE INTO projects/                                             */
+      poster: { type: 'pdf', path: 'projects/dark_matter_poster.pdf' },
+
+    };
+
+    /* ════════════════════════════════════════════════════════════════════════════
+       Below this line is the modal/iframe logic. You shouldn't need to edit it.
+       ════════════════════════════════════════════════════════════════════════════ */
+
+    function openProject(key) {
+      const proj = PROJECT_FILES[key];
+      if (!proj || !proj.path) {
+        console.warn(`No path set for "${key}" yet. Update PROJECT_FILES.${key}.path in the HTML source.`);
+        return;
+      }
+
+      const titleMap = {
+        gcu: 'GCU Performance Analysis Dashboard',
+        roi: 'Elixir ROI Calculator',
+        ops: 'Operational Excellence Platform',
+        sql: 'US Aviation Fleet SQL Sandbox',
+        app: 'ADAGENIX Health App',
+        phys: 'Gravitational Lensing Simulation',
+        mag1: 'Engineering Tea - Issue 1',
+        mag2: 'Engineering Tea - Issue 2',
+        paper: 'Evidence for the Collisionless Nature of Dark Matter',
+        poster: 'Dark Matter Collisionlessness - Conference Poster',
+      };
+
+      document.getElementById('modal-title').textContent = titleMap[key] || key;
+      document.getElementById('project-frame').src = proj.path;
+      document.getElementById('project-modal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProject() {
+      const frame = document.getElementById('project-frame');
+      frame.src = '';
+      document.getElementById('project-modal').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(
+      entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+
+</html>
