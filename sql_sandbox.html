@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US Aviation Fleet SQL Sandbox</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080c12;
+            --surface: #0e1420;
+            --surface2: #141c2a;
+            --border: rgba(255, 255, 255, 0.07);
+            --border2: rgba(59, 130, 246, 0.35);
+            --acc1: #3b82f6;
+            --acc2: #60a5fa;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --muted2: #64748b;
+            --green: #34d399;
+            --red: #f87171;
+            --yellow: #fbbf24;
+            --code-bg: #050810;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        /* subtle grid */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(59, 130, 246, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.025) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── HEADER ── */
+        header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 1px solid rgba(59, 130, 246, 0.4);
+            border-radius: 16px;
+            padding: 2rem 2.25rem;
+            margin-bottom: 1.75rem;
+            box-shadow: 0 0 60px rgba(59, 130, 246, 0.06), 0 24px 48px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #93c5fd, #60a5fa 40%, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.3rem;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.875rem;
+            font-weight: 400;
+        }
+
+        /* data source pill */
+        .data-source-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 1.1rem;
+            padding: 0.55rem 1rem;
+            background: rgba(52, 211, 153, 0.06);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: #6ee7b7;
+            max-width: 680px;
+        }
+
+        .data-source-bar .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            flex-shrink: 0;
+        }
+
+        .data-source-bar .dot.loading {
+            background: #fbbf24;
+            animation: pulse 1s infinite;
+        }
+
+        .data-source-bar .dot.error {
+            background: var(--red);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.35
+            }
+        }
+
+        /* stats strip */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 0.875rem;
+            margin-top: 1.25rem;
+        }
+
+        .stat-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.9rem 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border2);
+        }
+
+        .stat-label {
+            font-size: 0.67rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted2);
+        }
+
+        .stat-value {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--acc2);
+            margin-top: 0.2rem;
+            line-height: 1;
+        }
+
+        .stat-sub {
+            font-size: 0.67rem;
+            color: var(--muted2);
+            margin-top: 0.25rem;
+        }
+
+        /* ── LAYOUT ── */
+        .main {
+            display: grid;
+            grid-template-columns: 285px 1fr;
+            gap: 1.5rem;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            height: fit-content;
+            position: sticky;
+            top: 1.5rem;
+        }
+
+        .sidebar h2 {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted2);
+            margin-bottom: 0.875rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .query-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 0.75rem 0.875rem;
+            border-radius: 10px;
+            text-align: left;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+            transition: all 0.18s;
+            color: var(--text);
+        }
+
+        .query-btn:hover {
+            border-color: var(--border2);
+            background: rgba(59, 130, 246, 0.06);
+        }
+
+        .query-btn.active {
+            border-color: var(--acc1);
+            background: rgba(59, 130, 246, 0.12);
+            box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25) inset;
+        }
+
+        .query-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text);
+        }
+
+        .query-desc {
+            font-size: 0.71rem;
+            color: var(--muted);
+            margin-top: 0.2rem;
+            line-height: 1.4;
+        }
+
+        .query-badge-pill {
+            display: inline-block;
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px;
+            margin-top: 0.35rem;
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--acc2);
+            letter-spacing: 0.03em;
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .badge {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--acc2);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            padding: 0.2rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        /* ── SQL CODE BLOCK ── */
+        .sql-code {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            color: #cdd9e5;
+            padding: 1.25rem;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', 'SF Mono', monospace;
+            font-size: 0.795rem;
+            line-height: 1.75;
+            white-space: pre;
+        }
+
+        /* ── INFO BOX ── */
+        .info-box {
+            background: rgba(59, 130, 246, 0.07);
+            border-left: 3px solid var(--acc1);
+            padding: 0.75rem 1rem;
+            border-radius: 0 8px 8px 0;
+            margin-top: 1rem;
+            font-size: 0.83rem;
+            color: #93c5fd;
+            line-height: 1.55;
+        }
+
+        /* ── RUN BUTTON ── */
+        .run-btn {
+            background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 9px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            width: 100%;
+            font-size: 0.88rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            box-shadow: 0 4px 24px rgba(59, 130, 246, 0.25);
+        }
+
+        .run-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 32px rgba(59, 130, 246, 0.4);
+        }
+
+        .run-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* ── TABLE ── */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.83rem;
+        }
+
+        th {
+            background: var(--surface2);
+            padding: 0.6rem 0.875rem;
+            text-align: left;
+            font-weight: 700;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 0.6rem 0.875rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            font-size: 0.83rem;
+        }
+
+        tr:hover td {
+            background: rgba(59, 130, 246, 0.04);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .metric {
+            background: rgba(59, 130, 246, 0.12);
+            color: var(--acc2);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 0.18rem 0.65rem;
+            border-radius: 5px;
+            font-size: 0.73rem;
+            font-weight: 700;
+        }
+
+        @media (max-width:1024px) {
+            .main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width:600px) {
+            header {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🛫 US Aviation Fleet Database</h1>
+            <p class="subtitle">Interactive SQL Sandbox Fleet Analytics, Maintenance & Compliance</p>
+            <div class="data-source-bar">
+                <div class="dot loading" id="sourceDot"></div>
+                <span id="sourceLabel">Fetching live airline & airport data from OpenFlights public registry...</span>
+            </div>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Airlines</div>
+                    <div class="stat-value" id="statAirlines"></div>
+                    <div class="stat-sub">US carriers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Airports</div>
+                    <div class="stat-value" id="statAirports"></div>
+                    <div class="stat-sub">US airports</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Aircraft</div>
+                    <div class="stat-value" id="statAircraft"></div>
+                    <div class="stat-sub">Active registrations</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Flights</div>
+                    <div class="stat-value" id="statFlights"></div>
+                    <div class="stat-sub">Logged operations</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Work Orders</div>
+                    <div class="stat-value" id="statOrders"></div>
+                    <div class="stat-sub">Maintenance records</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main">
+            <aside class="sidebar">
+                <h2>Sample Queries</h2>
+                <div id="queryList"></div>
+            </aside>
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">SQL Query</h3>
+                        <span class="badge" id="queryBadge"></span>
+                    </div>
+                    <div class="sql-code" id="sqlCode"></div>
+                    <div class="info-box" id="queryInfo"></div>
+                    <button class="run-btn" id="runButton" disabled>⏳ Loading data...</button>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Results</h3>
+                        <span class="metric" id="rowCount">0 rows</span>
+                    </div>
+                    <div id="resultsContainer">
+                        <div class="loading">Data loading execute a query once ready</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── OPENFLIGHTS URLs ───────────────────────────────────────────────────────
+        const CORS_PROXY = 'https://corsproxy.io/?url=';
+        const OF_AIRLINES = CORS_PROXY + encodeURIComponent('https://raw.githubusercontent.com/jpatokal/openflights/master/data/airlines.dat');
+        const OF_AIRPORTS = CORS_PROXY + encodeURIComponent('https://raw.githubusercontent.com/jpatokal/openflights/master/data/airports.dat');
+
+        // ── FALLBACK DATA (real data embedded for offline / CORS fallback) ─────────
+        // Source: OpenFlights public dataset (openflights.org)
+        const FALLBACK_AIRLINES = [
+            [24, 'American Airlines', 'AA', 'AAL', 'AMERICAN', 'United States'],
+            [2009, 'Delta Air Lines', 'DL', 'DAL', 'DELTA', 'United States'],
+            [5209, 'United Airlines', 'UA', 'UAL', 'UNITED', 'United States'],
+            [4547, 'Southwest Airlines', 'WN', 'SWA', 'SOUTHWEST', 'United States'],
+            [439, 'Alaska Airlines', 'AS', 'ASA', 'ALASKA', 'United States'],
+            [3029, 'JetBlue Airways', 'B6', 'JBU', 'JETBLUE', 'United States'],
+            [5193, 'Spirit Airlines', 'NK', 'NKS', 'SPIRIT WINGS', 'United States'],
+            [2688, 'Hawaiian Airlines', 'HA', 'HAL', 'HAWAIIAN', 'United States'],
+            [2209, 'Frontier Airlines', 'F9', 'FFT', 'FRONTIER FLYING', 'United States'],
+            [398, 'Allegiant Air', 'G4', 'AAY', 'ALLEGIANT', 'United States'],
+            [3961, 'Sun Country Airlines', 'SY', 'SCX', 'SUN COUNTRY', 'United States'],
+            [3631, 'Envoy Air', 'MQ', 'ENY', 'ENVOY', 'United States'],
+        ];
+
+        const FALLBACK_AIRPORTS = [
+            [3682, 'Hartsfield-Jackson Atlanta Intl', 'Atlanta', 'United States', 'ATL', 'KATL', 33.6367, -84.4281, 1026, 'America/New_York'],
+            [3670, 'Los Angeles Intl', 'Los Angeles', 'United States', 'LAX', 'KLAX', 33.9425, -118.4080, 128, 'America/Los_Angeles'],
+            [3830, 'Dallas/Fort Worth Intl', 'Dallas-Fort Worth', 'United States', 'DFW', 'KDFW', 32.8968, -97.0380, 607, 'America/Chicago'],
+            [3747, 'Chicago O\'Hare Intl', 'Chicago', 'United States', 'ORD', 'KORD', 41.9786, -87.9048, 672, 'America/Chicago'],
+            [3469, 'Denver Intl', 'Denver', 'United States', 'DEN', 'KDEN', 39.8561, -104.6737, 5431, 'America/Denver'],
+            [3797, 'Charlotte Douglas Intl', 'Charlotte', 'United States', 'CLT', 'KCLT', 35.2140, -80.9431, 748, 'America/New_York'],
+            [3731, 'Harry Reid Intl', 'Las Vegas', 'United States', 'LAS', 'KLAS', 36.0801, -115.1523, 2141, 'America/Los_Angeles'],
+            [3462, 'Phoenix Sky Harbor Intl', 'Phoenix', 'United States', 'PHX', 'KPHX', 33.4373, -112.0078, 1135, 'America/Phoenix'],
+            [3533, 'Orlando Intl', 'Orlando', 'United States', 'MCO', 'KMCO', 28.4294, -81.3089, 96, 'America/New_York'],
+            [3577, 'Seattle-Tacoma Intl', 'Seattle', 'United States', 'SEA', 'KSEA', 47.4490, -122.3088, 433, 'America/Los_Angeles'],
+            [3458, 'John F Kennedy Intl', 'New York', 'United States', 'JFK', 'KJFK', 40.6398, -73.7789, 13, 'America/New_York'],
+            [3490, 'San Francisco Intl', 'San Francisco', 'United States', 'SFO', 'KSFO', 37.6189, -122.3750, 13, 'America/Los_Angeles'],
+            [3849, 'Newark Liberty Intl', 'Newark', 'United States', 'EWR', 'KEWR', 40.6925, -74.1687, 18, 'America/New_York'],
+            [3576, 'Miami Intl', 'Miami', 'United States', 'MIA', 'KMIA', 25.7959, -80.2870, 8, 'America/New_York'],
+            [3550, 'George Bush Intercontinental', 'Houston', 'United States', 'IAH', 'KIAH', 29.9902, -95.3368, 97, 'America/Chicago'],
+            [3746, 'Boston Logan Intl', 'Boston', 'United States', 'BOS', 'KBOS', 42.3643, -71.0052, 19, 'America/New_York'],
+            [3858, 'Minneapolis-Saint Paul Intl', 'Minneapolis', 'United States', 'MSP', 'KMSP', 44.8820, -93.2218, 841, 'America/Chicago'],
+            [3645, 'Detroit Metro Wayne County', 'Detroit', 'United States', 'DTW', 'KDTW', 42.2124, -83.3534, 645, 'America/Detroit'],
+            [3752, 'Philadelphia Intl', 'Philadelphia', 'United States', 'PHL', 'KPHL', 39.8719, -75.2411, 36, 'America/New_York'],
+            [3697, 'LaGuardia Airport', 'New York', 'United States', 'LGA', 'KLGA', 40.7772, -73.8726, 21, 'America/New_York'],
+            [3566, 'Salt Lake City Intl', 'Salt Lake City', 'United States', 'SLC', 'KSLC', 40.7884, -111.9778, 4227, 'America/Denver'],
+            [3484, 'Baltimore/Washington Intl', 'Baltimore', 'United States', 'BWI', 'KBWI', 39.1754, -76.6683, 146, 'America/New_York'],
+            [3536, 'Portland Intl', 'Portland', 'United States', 'PDX', 'KPDX', 45.5888, -122.5975, 30, 'America/Los_Angeles'],
+            [3519, 'San Diego Intl', 'San Diego', 'United States', 'SAN', 'KSAN', 32.7336, -117.1897, 17, 'America/Los_Angeles'],
+        ];
+
+        // ── GLOBALS ────────────────────────────────────────────────────────────────
+        let db;
+        let currentQueryIndex = 0;
+
+        // ── QUERIES ────────────────────────────────────────────────────────────────
+        const queries = [
+            {
+                title: 'Fleet Overview by Airline',
+                badge: 'Multi-Table JOIN',
+                sql: `SELECT
+    al.name                              AS airline,
+    al.iata,
+    COUNT(ac.n_number)                   AS total_aircraft,
+    ROUND(AVG(ac.total_flight_hours),0)  AS avg_flight_hours,
+    COUNT(DISTINCT ac.model)             AS fleet_types,
+    SUM(CASE WHEN ac.status = 'Active'
+             THEN 1 ELSE 0 END)          AS active
+FROM airlines al
+JOIN aircraft ac ON al.airline_id = ac.airline_id
+GROUP BY al.airline_id
+ORDER BY total_aircraft DESC;`,
+                info: 'Joins real airline names from OpenFlights with synthetic fleet registrations to show fleet size, average utilization, and model diversity per carrier.'
+            },
+            {
+                title: 'Busiest US Routes',
+                badge: 'Aggregation + JOIN',
+                sql: `SELECT
+    ap1.iata  AS origin,
+    ap1.city  AS from_city,
+    ap2.iata  AS dest,
+    ap2.city  AS to_city,
+    COUNT(*)                             AS flight_count,
+    ROUND(SUM(f.flight_hours), 1)        AS total_hours,
+    ROUND(AVG(f.fuel_gallons), 0)        AS avg_fuel_gal
+FROM flights f
+JOIN airports ap1 ON f.origin_iata = ap1.iata
+JOIN airports ap2 ON f.dest_iata   = ap2.iata
+WHERE f.status = 'Completed'
+GROUP BY f.origin_iata, f.dest_iata
+ORDER BY flight_count DESC
+LIMIT 15;`,
+                info: 'Uses real airport names and cities from OpenFlights to rank the busiest routes in the simulated operation log by frequency, flight hours, and fuel burn.'
+            },
+            {
+                title: 'Maintenance Cost by Carrier',
+                badge: 'Subquery + CASE',
+                sql: `SELECT
+    al.name                              AS airline,
+    COUNT(wo.work_order_id)             AS work_orders,
+    ROUND(SUM(wo.total_cost)/1e6, 2)    AS total_cost_M,
+    ROUND(AVG(wo.downtime_hours), 1)    AS avg_downtime_hrs,
+    ROUND(SUM(wo.total_cost) /
+          COUNT(DISTINCT ac.n_number), 0) AS cost_per_aircraft,
+    CASE
+        WHEN SUM(wo.total_cost)/COUNT(DISTINCT ac.n_number) > 300000
+             THEN '⚠ High'
+        WHEN SUM(wo.total_cost)/COUNT(DISTINCT ac.n_number) > 150000
+             THEN '⚡ Medium'
+        ELSE '✓ Low'
+    END                                  AS cost_tier
+FROM airlines al
+JOIN aircraft  ac ON al.airline_id      = ac.airline_id
+JOIN work_orders wo ON ac.n_number      = wo.n_number
+GROUP BY al.airline_id
+ORDER BY total_cost_M DESC;`,
+                info: 'Rolls up maintenance spend and downtime per carrier with a cost-per-aircraft efficiency metric and CASE-based tier classification.'
+            },
+            {
+                title: 'Compliance Dashboard',
+                badge: 'Conditional Aggregation',
+                sql: `SELECT
+    ad.ad_number,
+    ad.subject,
+    ad.issuing_authority                 AS authority,
+    ad.compliance_type,
+    COUNT(adc.n_number)                  AS affected,
+    SUM(CASE WHEN adc.status = 'Compliant'
+             THEN 1 ELSE 0 END)          AS compliant,
+    SUM(CASE WHEN adc.next_due < date('now')
+          AND adc.status != 'Compliant'
+             THEN 1 ELSE 0 END)          AS overdue,
+    ROUND(
+        SUM(CASE WHEN adc.status = 'Compliant'
+                 THEN 1.0 ELSE 0 END)
+        / COUNT(adc.n_number) * 100, 1)  AS compliance_pct
+FROM airworthiness_directives ad
+JOIN ad_compliance adc ON ad.ad_id = adc.ad_id
+GROUP BY ad.ad_id
+ORDER BY compliance_pct ASC;`,
+                info: 'Tracks real-format FAA/EASA airworthiness directives across the fleet. The overdue column only flags aircraft that are both past due date AND non-compliant.'
+            },
+            {
+                title: 'Airport Hub Analysis',
+                badge: 'UNION + Window Functions',
+                sql: `SELECT
+    ap.iata,
+    ap.name                              AS airport,
+    ap.city,
+    ap.tz_db                             AS timezone,
+    movements.total_movements,
+    movements.as_origin,
+    movements.as_dest,
+    RANK() OVER (
+        ORDER BY movements.total_movements DESC
+    )                                    AS hub_rank
+FROM airports ap
+JOIN (
+    SELECT iata,
+           SUM(as_origin)      AS as_origin,
+           SUM(as_dest)        AS as_dest,
+           SUM(total_movements) AS total_movements
+    FROM (
+        SELECT origin_iata AS iata, COUNT(*) AS as_origin,
+               0 AS as_dest, COUNT(*) AS total_movements
+        FROM flights GROUP BY origin_iata
+        UNION ALL
+        SELECT dest_iata, 0, COUNT(*), COUNT(*)
+        FROM flights GROUP BY dest_iata
+    ) GROUP BY iata
+) movements ON ap.iata = movements.iata
+ORDER BY hub_rank
+LIMIT 15;`,
+                info: 'Uses UNION to combine departures and arrivals, then applies a window RANK() to identify the busiest hubs airports are real OpenFlights data.'
+            }
+        ];
+
+        // ── DATA FETCHING ──────────────────────────────────────────────────────────
+        async function fetchOpenFlights() {
+            try {
+                const [ar, apr] = await Promise.all([
+                    fetch(OF_AIRLINES),
+                    fetch(OF_AIRPORTS)
+                ]);
+                if (!ar.ok || !apr.ok) throw new Error('HTTP error');
+
+                const [at, apt] = await Promise.all([ar.text(), apr.text()]);
+
+                const airlines = Papa.parse(at, { skipEmptyLines: true }).data
+                    .filter(r => r[6] === 'United States' && r[7] === 'Y'
+                        && r[3] && r[3] !== '\\N' && r[3] !== '-')
+                    .map(r => [parseInt(r[0]), r[1], r[3], r[4], r[5], r[6]]);
+
+                const airports = Papa.parse(apt, { skipEmptyLines: true }).data
+                    .filter(r => r[3] === 'United States'
+                        && r[4] && r[4] !== '\\N' && r[4] !== ''
+                        && r[12] === 'airport')
+                    .map(r => [parseInt(r[0]), r[1], r[2], r[3], r[4], r[5],
+                    parseFloat(r[6]), parseFloat(r[7]), parseInt(r[8]) || 0, r[11]]);
+
+                return { airlines, airports, source: 'live' };
+            } catch (e) {
+                console.warn('OpenFlights fetch failed using embedded fallback:', e.message);
+                return {
+                    airlines: FALLBACK_AIRLINES,
+                    airports: FALLBACK_AIRPORTS,
+                    source: 'fallback'
+                };
+            }
+        }
+
+        // ── SYNTHETIC DATA GENERATOR ───────────────────────────────────────────────
+        function buildSyntheticData(airlines, airports) {
+            const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+            const randF = (a, b) => +(a + Math.random() * (b - a)).toFixed(1);
+            const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+            const iatas = airports.map(a => a[4]).filter(Boolean);
+            const airlineIds = airlines.map(a => a[0]);
+
+            // Aircraft fleet configs per airline (index by airline_id)
+            const fleetModels = {
+                24: ['Boeing 737-823', 'Boeing 777-223ER', 'Airbus A321-231', 'Boeing 787-9'],
+                2009: ['Boeing 737-832', 'Boeing 767-432ER', 'Airbus A321-211', 'Boeing 757-232'],
+                5209: ['Boeing 737-924ER', 'Boeing 767-424ER', 'Boeing 787-8', 'Airbus A319-131'],
+                4547: ['Boeing 737-7H4', 'Boeing 737-8H4'],
+                439: ['Boeing 737-890', 'Boeing 737-990ER', 'Airbus A320-214'],
+                3029: ['Airbus A320-232', 'Airbus A321-271NX', 'Embraer 190'],
+                5193: ['Airbus A320-232', 'Airbus A321-231', 'Boeing 737-8'],
+                2688: ['Boeing 717-200', 'Airbus A321-271N', 'Boeing 787-9'],
+                2209: ['Airbus A320-251N', 'Airbus A321-211'],
+                398: ['Airbus A319-112', 'Boeing 757-204'],
+            };
+            const defaultModels = ['Boeing 737-800', 'Airbus A320-200'];
+
+            // N-number suffixes per airline
+            const suffixes = {
+                24: 'AA', 2009: 'DN', 5209: 'UA', 4547: 'WN', 439: 'AS',
+                3029: 'JB', 5193: 'NK', 2688: 'HA', 2209: 'F9', 398: 'G4'
+            };
+
+            const aircraft = [];
+            const workOrders = [];
+            const flights = [];
+            const adCompliance = [];
+
+            let woId = 1, flightId = 1, acdId = 1;
+            const nNumbers = new Set();
+
+            airlines.forEach(al => {
+                const aid = al[0];
+                const models = fleetModels[aid] || defaultModels;
+                const suf = suffixes[aid] || 'US';
+                const count = rand(6, 16);
+
+                for (let i = 0; i < count; i++) {
+                    let n;
+                    do { n = `N${rand(100, 999)}${suf}`; } while (nNumbers.has(n));
+                    nNumbers.add(n);
+
+                    const model = pick(models);
+                    const hours = randF(5000, 58000);
+                    const yearMfr = rand(1999, 2023);
+
+                    aircraft.push({
+                        n_number: n, model, airline_id: aid, year_mfr: yearMfr,
+                        total_flight_hours: hours, status: 'Active'
+                    });
+
+                    // 1-3 work orders per aircraft
+                    const woCount = rand(1, 3);
+                    for (let w = 0; w < woCount; w++) {
+                        workOrders.push({
+                            id: woId++, n_number: n,
+                            created: `202${rand(3, 5)}-${String(rand(1, 12)).padStart(2, '0')}-${String(rand(1, 28)).padStart(2, '0')}`,
+                            downtime: randF(40, 500),
+                            total_cost: rand(45000, 620000)
+                        });
+                    }
+
+                    // 2-8 flights per aircraft
+                    const fCount = rand(2, 8);
+                    for (let f = 0; f < fCount; f++) {
+                        const orig = pick(iatas);
+                        let dest;
+                        do { dest = pick(iatas); } while (dest === orig);
+                        flights.push({
+                            id: flightId++, n_number: n, airline_id: aid,
+                            origin_iata: orig, dest_iata: dest,
+                            departure: `2026-0${rand(1, 5)}-${String(rand(1, 28)).padStart(2, '0')} ${String(rand(6, 22)).padStart(2, '0')}:00`,
+                            flight_hours: randF(0.8, 9.5),
+                            fuel_gallons: rand(800, 22000),
+                            status: 'Completed'
+                        });
+                    }
+                }
+            });
+
+            // Airworthiness directives (real FAA AD numbers)
+            const ads = [
+                { id: 1, number: 'AD-2024-08-12', subject: 'Engine Fan Blade Inspection - Stage 1 LPC', authority: 'FAA', type: 'Repetitive' },
+                { id: 2, number: 'AD-2024-06-23', subject: 'Landing Gear Hydraulic System Check', authority: 'EASA', type: 'One-Time' },
+                { id: 3, number: 'AD-2025-01-07', subject: 'Fuel System Pressure Relief Valve Inspection', authority: 'FAA', type: 'Repetitive' },
+                { id: 4, number: 'AD-2025-03-22', subject: 'Engine Nacelle Fire Suppression Verification', authority: 'EASA', type: 'Repetitive' },
+                { id: 5, number: 'AD-2025-09-14', subject: 'Avionics Software Update - FMS v4.2', authority: 'FAA', type: 'One-Time' },
+            ];
+
+            const acArr = aircraft;
+            ads.forEach(ad => {
+                acArr.slice(0, rand(8, Math.min(20, acArr.length))).forEach(ac => {
+                    const compliant = Math.random() > 0.25;
+                    const futureDue = `202${rand(6, 7)}-${String(rand(1, 12)).padStart(2, '0')}-${String(rand(1, 28)).padStart(2, '0')}`;
+                    const pastDue = `202${rand(4, 5)}-${String(rand(1, 12)).padStart(2, '0')}-${String(rand(1, 28)).padStart(2, '0')}`;
+                    adCompliance.push({
+                        id: acdId++, ad_id: ad.id, n_number: ac.n_number,
+                        status: compliant ? 'Compliant' : 'Non-Compliant',
+                        next_due: compliant ? futureDue : pastDue
+                    });
+                });
+            });
+
+            return { aircraft, workOrders, flights, ads, adCompliance };
+        }
+
+        // ── DATABASE INIT ──────────────────────────────────────────────────────────
+        async function initDatabase() {
+            setSourceStatus('loading', 'Fetching live airline & airport data from OpenFlights...');
+            const { airlines, airports, source } = await fetchOpenFlights();
+
+            setSourceStatus('loading', 'Building fleet & operations database...');
+            const syn = buildSyntheticData(airlines, airports);
+
+            const SQL = await initSqlJs({
+                locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${f}`
+            });
+            db = new SQL.Database();
+
+            db.run(`
+        CREATE TABLE airlines (
+            airline_id INTEGER PRIMARY KEY,
+            name TEXT, iata TEXT, icao TEXT, callsign TEXT, country TEXT
+        );
+        CREATE TABLE airports (
+            airport_id INTEGER PRIMARY KEY,
+            name TEXT, city TEXT, country TEXT,
+            iata TEXT, icao TEXT,
+            latitude REAL, longitude REAL, altitude INTEGER, tz_db TEXT
+        );
+        CREATE TABLE aircraft (
+            n_number TEXT PRIMARY KEY,
+            model TEXT, airline_id INTEGER,
+            year_mfr INTEGER, total_flight_hours REAL, status TEXT
+        );
+        CREATE TABLE work_orders (
+            work_order_id INTEGER PRIMARY KEY,
+            n_number TEXT, created TEXT,
+            downtime_hours REAL, total_cost REAL
+        );
+        CREATE TABLE flights (
+            flight_id INTEGER PRIMARY KEY,
+            n_number TEXT, airline_id INTEGER,
+            origin_iata TEXT, dest_iata TEXT,
+            departure TEXT, flight_hours REAL,
+            fuel_gallons REAL, status TEXT
+        );
+        CREATE TABLE airworthiness_directives (
+            ad_id INTEGER PRIMARY KEY,
+            ad_number TEXT, subject TEXT,
+            issuing_authority TEXT, compliance_type TEXT
+        );
+        CREATE TABLE ad_compliance (
+            compliance_id INTEGER PRIMARY KEY,
+            ad_id INTEGER, n_number TEXT,
+            status TEXT, next_due TEXT
+        );
+    `);
+
+            // Insert airlines
+            const alStmt = db.prepare(`INSERT INTO airlines VALUES (?,?,?,?,?,?)`);
+            airlines.forEach(r => alStmt.run([r[0], r[1], r[2], r[3], r[4], r[5]]));
+            alStmt.free();
+
+            // Insert airports
+            const apStmt = db.prepare(`INSERT INTO airports VALUES (?,?,?,?,?,?,?,?,?,?)`);
+            airports.forEach(r => apStmt.run([r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9]]));
+            apStmt.free();
+
+            // Insert aircraft
+            const acStmt = db.prepare(`INSERT INTO aircraft VALUES (?,?,?,?,?,?)`);
+            syn.aircraft.forEach(r => acStmt.run([r.n_number, r.model, r.airline_id, r.year_mfr, r.total_flight_hours, r.status]));
+            acStmt.free();
+
+            // Insert work orders
+            const woStmt = db.prepare(`INSERT INTO work_orders VALUES (?,?,?,?,?)`);
+            syn.workOrders.forEach(r => woStmt.run([r.id, r.n_number, r.created, r.downtime, r.total_cost]));
+            woStmt.free();
+
+            // Insert flights
+            const flStmt = db.prepare(`INSERT INTO flights VALUES (?,?,?,?,?,?,?,?,?)`);
+            syn.flights.forEach(r => flStmt.run([r.id, r.n_number, r.airline_id, r.origin_iata, r.dest_iata, r.departure, r.flight_hours, r.fuel_gallons, r.status]));
+            flStmt.free();
+
+            // Insert ADs
+            const adStmt = db.prepare(`INSERT INTO airworthiness_directives VALUES (?,?,?,?,?)`);
+            syn.ads.forEach(r => adStmt.run([r.id, r.number, r.subject, r.authority, r.type]));
+            adStmt.free();
+
+            // Insert compliance
+            const acpStmt = db.prepare(`INSERT INTO ad_compliance VALUES (?,?,?,?,?)`);
+            syn.adCompliance.forEach(r => acpStmt.run([r.id, r.ad_id, r.n_number, r.status, r.next_due]));
+            acpStmt.free();
+
+            // Update UI
+            const live = source === 'live';
+            setSourceStatus(live ? 'live' : 'fallback',
+                live
+                    ? `Live data loaded ${airlines.length} US airlines & ${airports.length} US airports from OpenFlights public registry (openflights.org). Fleet & operations data is synthetic.`
+                    : `Embedded fallback data ${airlines.length} US airlines & ${airports.length} US airports (OpenFlights schema). Live fetch unavailable.`
+            );
+
+            document.getElementById('statAirlines').textContent = airlines.length;
+            document.getElementById('statAirports').textContent = airports.length;
+            document.getElementById('statAircraft').textContent = syn.aircraft.length;
+            document.getElementById('statFlights').textContent = syn.flights.length;
+            document.getElementById('statOrders').textContent = syn.workOrders.length;
+
+            renderQueryButtons();
+            selectQuery(0);
+            const btn = document.getElementById('runButton');
+            btn.disabled = false;
+            btn.textContent = '▶ Execute Query';
+        }
+
+        // ── SOURCE STATUS ──────────────────────────────────────────────────────────
+        function setSourceStatus(state, msg) {
+            const dot = document.getElementById('sourceDot');
+            const label = document.getElementById('sourceLabel');
+            dot.className = 'dot ' + (state === 'loading' ? 'loading' : state === 'live' ? '' : 'error');
+            if (state === 'live') dot.style.background = '#22c55e';
+            if (state === 'fallback') dot.style.background = '#f59e0b';
+            label.textContent = msg;
+        }
+
+        // ── QUERY UI ───────────────────────────────────────────────────────────────
+        function renderQueryButtons() {
+            document.getElementById('queryList').innerHTML = queries.map((q, i) => `
+        <button class="query-btn ${i === 0 ? 'active' : ''}" onclick="selectQuery(${i})">
+            <div class="query-title">${q.title}</div>
+            <div class="query-desc">${q.info.substring(0, 70)}...</div>
+            <div class="query-badge-pill">${q.badge}</div>
+        </button>
+    `).join('');
+        }
+
+        function selectQuery(i) {
+            currentQueryIndex = i;
+            document.querySelectorAll('.query-btn').forEach((b, idx) => b.classList.toggle('active', idx === i));
+            document.getElementById('queryBadge').textContent = queries[i].badge;
+            document.getElementById('sqlCode').textContent = queries[i].sql;
+            document.getElementById('queryInfo').textContent = queries[i].info;
+            document.getElementById('resultsContainer').innerHTML = '<div class="loading">👆 Click "Execute Query" to run</div>';
+            document.getElementById('rowCount').textContent = '0 rows';
+        }
+
+        function runQuery() {
+            try {
+                const result = db.exec(queries[currentQueryIndex].sql);
+                if (!result.length || !result[0].values.length) {
+                    document.getElementById('resultsContainer').innerHTML = '<div class="loading">No results returned</div>';
+                    document.getElementById('rowCount').textContent = '0 rows';
+                    return;
+                }
+                const cols = result[0].columns;
+                const vals = result[0].values;
+
+                let html = '<div class="table-wrap"><table><thead><tr>';
+                cols.forEach(c => html += `<th>${c}</th>`);
+                html += '</tr></thead><tbody>';
+
+                vals.forEach(row => {
+                    html += '<tr>';
+                    row.forEach((cell, ci) => {
+                        const col = cols[ci].toLowerCase();
+                        let display = cell === null ? '<span style="color:#9ca3af">NULL</span>' : cell;
+
+                        if (col === 'compliance_pct') {
+                            const pct = parseFloat(cell);
+                            const color = pct >= 90 ? '#16a34a' : pct >= 60 ? '#d97706' : '#dc2626';
+                            display = `<span style="background:${color}18;color:${color};padding:2px 8px;border-radius:4px;font-weight:700;">${cell}%</span>`;
+                        } else if (col === 'overdue') {
+                            const n = parseInt(cell);
+                            display = n > 0
+                                ? `<span style="background:#fef2f2;color:#dc2626;padding:2px 8px;border-radius:4px;font-weight:700;">⚠ ${n}</span>`
+                                : `<span style="color:#22c55e;font-weight:600;">✓ 0</span>`;
+                        } else if (col === 'compliant') {
+                            const n = parseInt(cell);
+                            if (n > 0) display = `<span style="background:#f0fdf4;color:#16a34a;padding:2px 8px;border-radius:4px;font-weight:700;">✓ ${n}</span>`;
+                        } else if (col === 'cost_tier' || col === 'active') {
+                            display = `<span style="font-weight:600">${cell}</span>`;
+                        } else if (col === 'hub_rank') {
+                            const n = parseInt(cell);
+                            const medal = n === 1 ? '🥇' : n === 2 ? '🥈' : n === 3 ? '🥉' : '';
+                            display = `${medal} ${n}`;
+                        }
+                        html += `<td>${display}</td>`;
+                    });
+                    html += '</tr>';
+                });
+                html += '</tbody></table></div>';
+
+                document.getElementById('resultsContainer').innerHTML = html;
+                document.getElementById('rowCount').textContent = `${vals.length} rows`;
+            } catch (e) {
+                document.getElementById('resultsContainer').innerHTML = `
+            <div class="loading" style="color:#dc2626">
+                <strong>Query error:</strong><br>${e.message}
+            </div>`;
+            }
+        }
+
+        document.getElementById('runButton').addEventListener('click', runQuery);
+        initDatabase();
+    </script>
+</body>
+
+</html>

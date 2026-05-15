@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operational Excellence Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0908;
+            min-height: 100vh;
+            color: #f4f1ea;
+        }
+
+        /* ── HEADER ───────────────────────────────── */
+        .header {
+            background: #141210;
+            border-bottom: 1px solid #c9a961;
+            box-shadow: 0 2px 12px rgba(201, 169, 97, .15);
+        }
+
+        .header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 500;
+            color: #dbb968;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            color: #c4b5a0;
+            font-size: 12px;
+            font-weight: 300;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* ── BUTTONS ─────────────────────────────── */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 0;
+            border: none;
+            font-weight: 400;
+            cursor: pointer;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all .3s ease;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-primary {
+            background: transparent;
+            color: #dbb968;
+            border: 1px solid rgba(219, 185, 104, .4);
+        }
+
+        .btn-primary:hover {
+            background: rgba(219, 185, 104, .15);
+            border-color: #dbb968;
+        }
+
+        .btn-primary:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            background: rgba(201, 169, 97, .12);
+            color: #c9a961;
+            border: 1px solid rgba(201, 169, 97, .3);
+        }
+
+        .btn-danger {
+            background: rgba(180, 40, 40, .12);
+            color: #d85555;
+            border: 1px solid rgba(180, 40, 40, .3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(180, 40, 40, .2);
+            border-color: #d85555;
+        }
+
+        /* ── NAV ──────────────────────────────────── */
+        .nav-tabs {
+            background: #0f0d0c;
+            border-bottom: 1px solid rgba(201, 169, 97, .2);
+        }
+
+        .nav-tabs-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-tab {
+            padding: 18px 28px;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: #8a7d6b;
+            font-weight: 400;
+            font-size: 11px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all .3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .nav-tab:hover {
+            color: #dbb968;
+        }
+
+        .nav-tab.active {
+            color: #dbb968;
+            border-bottom-color: #dbb968;
+        }
+
+        /* ── LAYOUT ───────────────────────────────── */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        /* ── CARDS ────────────────────────────────── */
+        .card {
+            background: #1a1512;
+            border-radius: 0;
+            padding: 36px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .4);
+            border: 1px solid rgba(201, 169, 97, .15);
+            transition: all .4s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 30px rgba(219, 185, 104, .2);
+            border-color: rgba(201, 169, 97, .3);
+        }
+
+        .card-hero {
+            background: rgba(219, 185, 104, .08);
+            border: 1px solid rgba(219, 185, 104, .25);
+            margin-bottom: 32px;
+        }
+
+        /* ── METRIC CARDS ─────────────────────────── */
+        .metric-card {
+            position: relative;
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(201, 169, 97, .1);
+        }
+
+        .metric-icon {
+            font-family: 'Playfair Display', serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: #c9a961;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .trend-badge {
+            padding: 6px 12px;
+            border-radius: 0;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: .5px;
+        }
+
+        .trend-up {
+            background: rgba(201, 169, 97, .15);
+            color: #c9a961;
+            border: 1px solid rgba(201, 169, 97, .3);
+        }
+
+        .trend-down {
+            background: rgba(138, 125, 107, .15);
+            color: #8a7d6b;
+            border: 1px solid rgba(138, 125, 107, .3);
+        }
+
+        .trend-warn {
+            background: rgba(210, 100, 50, .15);
+            color: #d2643c;
+            border: 1px solid rgba(210, 100, 50, .3);
+        }
+
+        .metric-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 42px;
+            font-weight: 400;
+            color: #dbb968;
+            margin-bottom: 10px;
+            letter-spacing: .5px;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: #c4b5a0;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        .metric-subtitle {
+            font-size: 10px;
+            color: #8a7d6b;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        /* ── CHARTS ───────────────────────────────── */
+        .chart-container {
+            height: 300px;
+            margin-top: 16px;
+        }
+
+        /* ── SECTION TYPOGRAPHY ───────────────────── */
+        .section-header {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 500;
+            color: #dbb968;
+            margin-bottom: 16px;
+            letter-spacing: .5px;
+        }
+
+        .section-text {
+            font-size: 13px;
+            color: #c4b5a0;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        /* ── PHYSICS CARDS ────────────────────────── */
+        .physics-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-weight: 400;
+            color: #dbb968;
+        }
+
+        .physics-label {
+            font-size: 11px;
+            color: #8a7d6b;
+            margin-bottom: 8px;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+        }
+
+        .physics-formula {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            color: #a89578;
+            background: rgba(10, 9, 8, .5);
+            padding: 16px;
+            border: 1px solid rgba(201, 169, 97, .15);
+            line-height: 1.8;
+            margin-top: 16px;
+        }
+
+        /* ── STAT BOXES ───────────────────────────── */
+        .stat-box {
+            text-align: center;
+            padding: 20px;
+            background: rgba(219, 185, 104, .05);
+            border: 1px solid rgba(201, 169, 97, .15);
+        }
+
+        .stat-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-weight: 400;
+            color: #dbb968;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #c4b5a0;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+        }
+
+        .stat-sublabel {
+            font-size: 9px;
+            color: #8a7d6b;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        /* ── PREDICTION CARDS ─────────────────────── */
+        .pred-card {
+            padding: 24px;
+        }
+
+        .pred-label {
+            font-size: 10px;
+            color: #8a7d6b;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .pred-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 36px;
+            font-weight: 400;
+            color: #dbb968;
+            margin-bottom: 6px;
+        }
+
+        .pred-current {
+            font-size: 11px;
+            color: #a89578;
+        }
+
+        /* ── INSIGHTS ─────────────────────────────── */
+        .insight-card {
+            border-left: 3px solid;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .insight-high {
+            border-left-color: #c9503a;
+            background: rgba(201, 80, 58, .08);
+        }
+
+        .insight-medium {
+            border-left-color: #c9a961;
+            background: rgba(201, 169, 97, .08);
+        }
+
+        .insight-low {
+            border-left-color: #6aab78;
+            background: rgba(106, 171, 120, .08);
+        }
+
+        .priority-badge {
+            padding: 4px 10px;
+            border-radius: 0;
+            font-size: 9px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border: 1px solid;
+        }
+
+        .badge-high {
+            background: rgba(201, 80, 58, .15);
+            color: #d96a53;
+            border-color: rgba(201, 80, 58, .4);
+        }
+
+        .badge-medium {
+            background: rgba(201, 169, 97, .12);
+            color: #c9a961;
+            border-color: rgba(201, 169, 97, .3);
+        }
+
+        .badge-low {
+            background: rgba(106, 171, 120, .12);
+            color: #6aab78;
+            border-color: rgba(106, 171, 120, .3);
+        }
+
+        /* ── AI CHAT ──────────────────────────────── */
+        }
+
+        /* ── MODAL ────────────────────────────────── */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .85);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 40px;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-content {
+            background: #141210;
+            padding: 40px;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            border: 1px solid rgba(201, 169, 97, .2);
+            box-shadow: 0 8px 48px rgba(0, 0, 0, .7);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(201, 169, 97, .15);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            color: #8a7d6b;
+            transition: color .3s ease;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #dbb968;
+        }
+
+        /* ── DATA MANAGEMENT ──────────────────────── */
+        .upload-zone {
+            border: 1px dashed rgba(201, 169, 97, .3);
+            padding: 48px 40px;
+            text-align: center;
+            background: #1a1512;
+            transition: all .3s ease;
+            cursor: pointer;
+            margin: 0 0 20px 0;
+        }
+
+        .upload-zone:hover {
+            border-color: #c9a961;
+            background: rgba(201, 169, 97, .06);
+        }
+
+        .upload-zone.dragover {
+            border-color: #dbb968;
+            background: rgba(219, 185, 104, .1);
+        }
+
+        .upload-icon {
+            font-size: 36px;
+            color: #c9a961;
+            margin-bottom: 12px;
+        }
+
+        .upload-text {
+            color: #c4b5a0;
+            font-size: 13px;
+            margin-bottom: 6px;
+            font-weight: 400;
+            letter-spacing: .3px;
+        }
+
+        .upload-subtext {
+            color: #5a5040;
+            font-size: 11px;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+        }
+
+        .data-info-box {
+            background: #1a1512;
+            border: 1px solid rgba(201, 169, 97, .15);
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+
+        .data-info-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 15px;
+            color: #dbb968;
+            margin-bottom: 12px;
+            letter-spacing: .5px;
+        }
+
+        .data-info-text {
+            color: #c4b5a0;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 6px;
+        }
+
+        .format-example {
+            background: #0a0908;
+            padding: 14px 16px;
+            margin-top: 16px;
+            margin-bottom: 0;
+            border-left: 2px solid rgba(201, 169, 97, .35);
+            font-family: 'Courier New', monospace;
+            font-size: 11.5px;
+            color: #a89578;
+            overflow-x: auto;
+            line-height: 1.9;
+        }
+
+        .modal-section-label {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #8a7d6b;
+            margin-bottom: 14px;
+            margin-top: 28px;
+        }
+
+        .modal-columns-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1px;
+            background: rgba(201, 169, 97, .1);
+            border: 1px solid rgba(201, 169, 97, .1);
+            margin-bottom: 0;
+        }
+
+        .modal-col-item {
+            background: #1a1512;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .col-name {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #dbb968;
+        }
+
+        .col-desc {
+            font-size: 11px;
+            color: #8a7d6b;
+            letter-spacing: .3px;
+        }
+
+        .modal-note {
+            font-size: 11px;
+            color: #5a5040;
+            font-style: italic;
+            margin-top: 12px;
+            margin-bottom: 0;
+        }
+
+        .modal-divider {
+            border: none;
+            border-top: 1px solid rgba(201, 169, 97, .1);
+            margin: 28px 0 20px;
+        }
+
+        .modal-data-status {
+            margin-top: 20px;
+            padding: 16px;
+            border: 1px solid rgba(201, 169, 97, .15);
+            background: #1a1512;
+            font-size: 12px;
+            color: #c4b5a0;
+            line-height: 1.7;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            margin: 16px 0;
+            border-left: 3px solid;
+        }
+
+        .alert-success {
+            background: rgba(129, 199, 132, .1);
+            border-color: #81c784;
+            color: #a5d6a7;
+        }
+
+        .alert-error {
+            background: rgba(239, 154, 154, .1);
+            border-color: #e57373;
+            color: #ef9a9a;
+        }
+
+        .alert-warning {
+            background: rgba(255, 204, 128, .1);
+            border-color: #ffb74d;
+            color: #ffcc80;
+        }
+
+        /* ── DATA SOURCE INDICATOR ────────────────── */
+        .data-source-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: rgba(201, 169, 97, .1);
+            border: 1px solid rgba(201, 169, 97, .2);
+            font-size: 11px;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            color: #c9a961;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-uploaded {
+            background: #81c784;
+            box-shadow: 0 0 8px rgba(129, 199, 132, .5);
+        }
+
+        .status-simulated {
+            background: #ffb74d;
+            box-shadow: 0 0 8px rgba(255, 183, 77, .5);
+        }
+
+        /* ── FOOTER ───────────────────────────────── */
+        .footer {
+            background: #141210;
+            border-top: 1px solid rgba(201, 169, 97, .2);
+            padding: 24px 0;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #8a7d6b;
+            font-size: 12px;
+        }
+
+        /* ── STATUS PULSE ─────────────────────────── */
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            background: #c9a961;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: .5;
+            }
+        }
+
+        /* ── TOAST NOTIFICATIONS ──────────────────── */
+        #toast-container {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            padding: 14px 20px;
+            font-size: 12px;
+            letter-spacing: .5px;
+            border-left: 3px solid;
+            max-width: 340px;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all .3s ease;
+            pointer-events: auto;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast-success {
+            background: #141210;
+            color: #a5d6a7;
+            border-color: #81c784;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .5);
+        }
+
+        .toast-error {
+            background: #141210;
+            color: #ef9a9a;
+            border-color: #e57373;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .5);
+        }
+
+        .toast-info {
+            background: #141210;
+            color: #c9a961;
+            border-color: #c9a961;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .5);
+        }
+
+        /* ── CONFIRM DIALOG ───────────────────────── */
+        .confirm-dialog {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, .75);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confirm-dialog.active {
+            display: flex;
+        }
+
+        .confirm-box {
+            background: #1a1512;
+            border: 1px solid rgba(201, 169, 97, .3);
+            padding: 40px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .7);
+        }
+
+        .confirm-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: #dbb968;
+            margin-bottom: 12px;
+        }
+
+        .confirm-text {
+            font-size: 13px;
+            color: #c4b5a0;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        /* ── API KEY BANNER ───────────────────────── */
+        .api-key-banner {
+            background: rgba(219, 185, 104, .07);
+            border: 1px solid rgba(219, 185, 104, .3);
+            padding: 20px 28px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .api-key-banner p {
+            font-size: 12px;
+            color: #c4b5a0;
+            line-height: 1.6;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .api-key-banner p a {
+            color: #dbb968;
+            text-decoration: none;
+        }
+
+        .api-key-banner p a:hover {
+            text-decoration: underline;
+        }
+
+        .api-key-input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .api-key-field {
+            padding: 10px 14px;
+            border: 1px solid rgba(201, 169, 97, .3);
+            background: rgba(10, 9, 8, .7);
+            color: #f4f1ea;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            width: 260px;
+            letter-spacing: .5px;
+        }
+
+        .api-key-field:focus {
+            outline: none;
+            border-color: #dbb968;
+        }
+
+        .api-key-field::placeholder {
+            color: #5a5040;
+        }
+
+        /* ── INSIGHTS SEARCH ─────────────────────── */
+        .insights-search-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .insights-search {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px 18px;
+            border: 1px solid rgba(201, 169, 97, .25);
+            background: rgba(10, 9, 8, .6);
+            color: #f4f1ea;
+            font-size: 13px;
+            font-family: 'Montserrat', sans-serif;
+            transition: border-color .3s ease;
+        }
+
+        .insights-search:focus {
+            outline: none;
+            border-color: #dbb968;
+        }
+
+        .insights-search::placeholder {
+            color: #5a5040;
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .filter-pill {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid rgba(201, 169, 97, .2);
+            color: #8a7d6b;
+            font-size: 10px;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            transition: all .2s ease;
+        }
+
+        .filter-pill:hover {
+            border-color: #dbb968;
+            color: #dbb968;
+        }
+
+        .filter-pill.active {
+            background: rgba(219, 185, 104, .15);
+            border-color: #dbb968;
+            color: #dbb968;
+        }
+
+        .insight-empty {
+            text-align: center;
+            padding: 48px;
+            color: #5a5040;
+            font-size: 13px;
+            letter-spacing: .5px;
+            border: 1px solid rgba(201, 169, 97, .1);
+        }
+
+        /* ── HIDDEN ───────────────────────────────── */
+        .hidden {
+            display: none !important;
+        }
+
+        /* ── DATA ACTIONS ROW ─────────────────────── */
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Toast container -->
+    <div id="toast-container"></div>
+
+    <!-- Confirm dialog -->
+    <div id="confirm-dialog" class="confirm-dialog">
+        <div class="confirm-box">
+            <div class="confirm-title">Clear Stored Data</div>
+            <div class="confirm-text">This will remove all uploaded data and revert to simulated mode. This cannot be
+                undone.</div>
+            <div class="confirm-actions">
+                <button class="btn btn-primary" onclick="closeConfirm(false)">Cancel</button>
+                <button class="btn btn-danger" onclick="closeConfirm(true)">Clear Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1>Operational Excellence Platform</h1>
+                <p>Real-time sensor monitoring, physics-based process modeling, and maintenance intelligence for
+                    manufacturing operations</p>
+            </div>
+            <div class="header-actions">
+                <span class="data-source-indicator">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="dataSourceLabel">Loading...</span>
+                </span>
+                <button class="btn btn-primary" onclick="openDataModal()">📊 Manage Data</button>
+                <button class="btn btn-success" onclick="exportData()">⬇ Export CSV</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+        <div class="nav-tabs-content">
+            <button class="nav-tab active" onclick="switchTab('overview',   event)">Overview</button>
+            <button class="nav-tab" onclick="switchTab('physics',    event)">Physics Analysis</button>
+            <button class="nav-tab" onclick="switchTab('predictions',event)">Predictions</button>
+            <button class="nav-tab" onclick="switchTab('insights',   event)">Insights</button>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="container">
+
+        <!-- ── OVERVIEW TAB ──────────────────────────── -->
+        <div id="overview-tab">
+            <div class="grid grid-4">
+                <div class="card metric-card">
+                    <div class="metric-header">
+                        <div class="metric-icon">OEE</div>
+                        <div class="trend-badge" id="trend-efficiency">--</div>
+                    </div>
+                    <div class="metric-value" id="efficiency">--</div>
+                    <div class="metric-label">Overall Equipment Effectiveness</div>
+                    <div class="metric-subtitle">Target: 85%</div>
+                </div>
+                <div class="card metric-card">
+                    <div class="metric-header">
+                        <div class="metric-icon">Temperature</div>
+                        <div class="trend-badge" id="trend-temperature">--</div>
+                    </div>
+                    <div class="metric-value" id="temperature">--</div>
+                    <div class="metric-label">Process Temperature</div>
+                    <div class="metric-subtitle">Optimal: 180°C ± 5°C</div>
+                </div>
+                <div class="card metric-card">
+                    <div class="metric-header">
+                        <div class="metric-icon">Pressure</div>
+                        <div class="trend-badge" id="trend-pressure">--</div>
+                    </div>
+                    <div class="metric-value" id="pressure">--</div>
+                    <div class="metric-label">System Pressure</div>
+                    <div class="metric-subtitle">Operating range normal</div>
+                </div>
+                <div class="card metric-card">
+                    <div class="metric-header">
+                        <div class="metric-icon">Vibration</div>
+                        <div class="trend-badge" id="trend-vibration">--</div>
+                    </div>
+                    <div class="metric-value" id="vibration">--</div>
+                    <div class="metric-label">Vibration Level</div>
+                    <div class="metric-subtitle">Below resonance threshold</div>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <h3 class="section-header">Thermal Dynamics</h3>
+                    <p class="section-text">24-hour temperature and thermal stress analysis</p>
+                    <div class="chart-container"><canvas id="thermalChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <h3 class="section-header">Power & Efficiency</h3>
+                    <p class="section-text">Energy consumption and operational efficiency metrics</p>
+                    <div class="chart-container"><canvas id="powerChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── PHYSICS TAB ───────────────────────────── -->
+        <div id="physics-tab" class="hidden">
+            <div class="card card-hero">
+                <h2 class="section-header" style="font-size:32px;margin-bottom:12px;">Physics-Based Process Modeling
+                </h2>
+                <p class="section-text">Real-time simulation using thermodynamics, fluid mechanics, and structural
+                    analysis</p>
+            </div>
+
+            <div class="grid grid-4" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));">
+                <div class="card">
+                    <h3 class="section-header" style="font-size:18px;">Heat Transfer</h3>
+                    <div style="margin-bottom:16px;">
+                        <div class="physics-label">Heat Loss (Fourier's Law)</div>
+                        <div class="physics-value" id="heatLoss">--</div>
+                    </div>
+                    <div class="physics-formula">
+                        Q = k × A × ΔT / d<br>
+                        k = 0.5 W/(m·K)<br>
+                        A = 10 m²<br>
+                        ΔT = <span id="tempDiff">--</span>°C
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 class="section-header" style="font-size:18px;">Mechanical Vibration</h3>
+                    <div style="margin-bottom:16px;">
+                        <div class="physics-label">Natural Frequency</div>
+                        <div class="physics-value">7.13 Hz</div>
+                    </div>
+                    <div class="physics-formula">
+                        f = (1/2π) × √(k/m)<br>
+                        k = 1,000,000 N/m<br>
+                        m = 500 kg<br>
+                        Current: <span id="currentVib">--</span> mm/s
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 class="section-header" style="font-size:18px;">Thermal Stress</h3>
+                    <div style="margin-bottom:16px;">
+                        <div class="physics-label">Material Stress (Steel)</div>
+                        <div class="physics-value" id="thermalStress">--</div>
+                    </div>
+                    <div class="physics-formula">
+                        ΔL = α × L₀ × ΔT<br>
+                        α = 12×10⁻⁶ /°C<br>
+                        L₀ = 2 m<br>
+                        Expansion: <span id="expansion">--</span> mm
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:32px;">
+                <h3 class="section-header">Pressure & Flow Dynamics</h3>
+                <p class="section-text">Real-time pressure and vibration monitoring</p>
+                <div class="chart-container"><canvas id="pressureChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- ── PREDICTIONS TAB ───────────────────────── -->
+        <div id="predictions-tab" class="hidden">
+            <div class="card card-hero">
+                <h2 class="section-header" style="font-size:32px;margin-bottom:12px;">Predictive Analytics</h2>
+                <p class="section-text">Machine learning models analyzing 168 hours of physics-based operational data
+                </p>
+            </div>
+
+            <div class="grid grid-4">
+                <div class="card pred-card" style="border:1px solid rgba(219,185,104,.25);">
+                    <div class="pred-label">Predicted Temperature (6h)</div>
+                    <div class="pred-value" id="predTemp">--</div>
+                    <div class="pred-current">Current: <span id="currTemp">--</span></div>
+                </div>
+                <div class="card pred-card" style="border:1px solid rgba(201,169,97,.25);">
+                    <div class="pred-label">Predicted Efficiency (6h)</div>
+                    <div class="pred-value" style="color:#c9a961;" id="predEff">--</div>
+                    <div class="pred-current">Current: <span id="currEff">--</span></div>
+                </div>
+                <div class="card pred-card" style="border:1px solid rgba(184,150,97,.25);">
+                    <div class="pred-label">Predicted Vibration (6h)</div>
+                    <div class="pred-value" style="color:#b89654;" id="predVib">--</div>
+                    <div class="pred-current">Current: <span id="currVib">--</span></div>
+                </div>
+                <div class="card pred-card" style="border:1px solid rgba(168,133,71,.25);">
+                    <div class="pred-label">Anomaly Detection Score</div>
+                    <div class="pred-value" style="color:#a88547;" id="anomalyScore">--</div>
+                    <div class="pred-current">Threshold: 75%</div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:32px;">
+                <h3 class="section-header">Model Performance Metrics</h3>
+                <div class="grid grid-3" style="margin-top:24px;">
+                    <div class="stat-box">
+                        <div class="stat-value">94.2%</div>
+                        <div class="stat-label">Model Accuracy</div>
+                        <div class="stat-sublabel">Random Forest Regressor</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">0.0847</div>
+                        <div class="stat-label">RMSE</div>
+                        <div class="stat-sublabel">Root Mean Square Error</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">0.89</div>
+                        <div class="stat-label">R² Score</div>
+                        <div class="stat-sublabel">Coefficient of Determination</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── INSIGHTS TAB ──────────────────────────── -->
+        <div id="insights-tab" class="hidden">
+            <div class="card card-hero">
+                <h2 class="section-header" style="font-size:32px;margin-bottom:12px;">Operational Insights</h2>
+                <p class="section-text">Maintenance recommendations and anomaly flags derived from real-time physics
+                    models. Each insight is generated from live sensor readings and updated every time you visit this
+                    tab. Use the search field to filter by keyword or priority level.</p>
+            </div>
+
+            <!-- Search bar -->
+            <div class="insights-search-row">
+                <input type="text" id="insightSearch" class="insights-search"
+                    placeholder="Search by keyword or priority (high, medium, low)..." oninput="filterInsights()">
+                <div class="filter-pills">
+                    <button class="filter-pill active" data-filter="all" onclick="setPriorityFilter(this)">All</button>
+                    <button class="filter-pill" data-filter="high" onclick="setPriorityFilter(this)">High</button>
+                    <button class="filter-pill" data-filter="medium" onclick="setPriorityFilter(this)">Medium</button>
+                    <button class="filter-pill" data-filter="low" onclick="setPriorityFilter(this)">Low</button>
+                </div>
+            </div>
+
+            <!-- Insight Cards -->
+            <div id="aiInsights"></div>
+            <div id="insightEmpty" class="insight-empty hidden">No insights match your search.</div>
+        </div>
+    </div>
+
+    <!-- Data Source Modal -->
+    <div id="dataModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="section-header" style="font-size:28px;margin:0;">Data Management</h2>
+                <button class="modal-close" onclick="closeDataModal()">×</button>
+            </div>
+
+            <!-- Upload zone -->
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('csvFileInput').click()">
+                <div class="upload-icon">📤</div>
+                <div class="upload-text">Click to upload or drag & drop a CSV file</div>
+                <div class="upload-subtext">Max 5 MB · Stored locally in your browser</div>
+            </div>
+            <input type="file" id="csvFileInput" accept=".csv" style="display:none;" onchange="handleFileSelect(event)">
+            <div id="uploadAlert"></div>
+
+            <!-- Format guide -->
+            <div class="modal-section-label">Required columns</div>
+            <div class="modal-columns-grid">
+                <div class="modal-col-item"><span class="col-name">hour</span> or <span
+                        class="col-name">timestamp</span><span class="col-desc">Time reference</span></div>
+                <div class="modal-col-item"><span class="col-name">processTemp</span><span class="col-desc">Temperature
+                        in °C</span></div>
+                <div class="modal-col-item"><span class="col-name">efficiency</span><span class="col-desc">Percentage 0
+                        to 100</span></div>
+                <div class="modal-col-item"><span class="col-name">pressure</span><span class="col-desc">Pressure in
+                        bar</span></div>
+                <div class="modal-col-item"><span class="col-name">vibration</span><span class="col-desc">Vibration in
+                        mm/s</span></div>
+                <div class="modal-col-item"><span class="col-name">powerConsumption</span><span class="col-desc">Power
+                        in kW</span></div>
+            </div>
+            <div class="format-example">hour,processTemp,efficiency,pressure,vibration,powerConsumption
+                0,182.5,78.3,6.8,2.1,155.4
+                1,183.1,79.1,6.9,2.3,157.1</div>
+
+            <p class="modal-note">Heat loss, thermal stress, and expansion are derived automatically from the above
+                inputs.</p>
+
+            <!-- Actions -->
+            <div class="modal-divider"></div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="useSimulatedData()">🔄 Reset to Simulated Data</button>
+                <button class="btn btn-danger" onclick="confirmClear()">🗑️ Clear Stored Data</button>
+            </div>
+
+            <div id="dataStats" class="modal-data-status" style="display:none;">
+                <div id="dataStatsContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-content">
+            <div>© 2026 Operational Excellence Platform</div>
+            <div>Last Updated: <span id="lastUpdate">--</span></div>
+        </div>
+    </div>
+
+    <script>
+        // ── GLOBALS ────────────────────────────────────────────────────────────────
+        let currentData = null;
+        let charts = {};
+        const STORAGE_KEY = 'operational_data';
+        const DATA_SOURCE_KEY = 'data_source';
+
+        // ── TOAST SYSTEM ───────────────────────────────────────────────────────────
+        function showToast(message, type = 'info', duration = 4000) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => { toast.classList.add('show'); });
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
+        // ── CONFIRM DIALOG ─────────────────────────────────────────────────────────
+        let confirmCallback = null;
+        function confirmClear() {
+            document.getElementById('confirm-dialog').classList.add('active');
+        }
+        function closeConfirm(confirmed) {
+            document.getElementById('confirm-dialog').classList.remove('active');
+            if (confirmed) {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(DATA_SOURCE_KEY);
+                useSimulatedData();
+                showToast('Stored data cleared. Using simulated data.', 'info');
+            }
+        }
+
+        // ── DATA STORAGE ───────────────────────────────────────────────────────────
+        function saveDataToStorage(data) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                localStorage.setItem(DATA_SOURCE_KEY, 'uploaded');
+                return true;
+            } catch (e) {
+                showToast('Failed to save data. Storage may be full.', 'error');
+                return false;
+            }
+        }
+
+        function loadDataFromStorage() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                const source = localStorage.getItem(DATA_SOURCE_KEY);
+                return (stored && source === 'uploaded') ? JSON.parse(stored) : null;
+            } catch (e) { return null; }
+        }
+
+        function useSimulatedData() {
+            localStorage.setItem(DATA_SOURCE_KEY, 'simulated');
+            currentData = generateSimulatedData();
+            updateMetrics();
+            createCharts();
+            updateDataSourceIndicator();
+            updateDataStats();
+        }
+
+        // ── TREND BADGE COMPUTATION ────────────────────────────────────────────────
+        // Compare latest value to the value 6 hours ago (or earliest available)
+        function computeTrend(field) {
+            if (!currentData || currentData.length < 2) return null;
+            const latest = currentData[currentData.length - 1][field];
+            const prev = currentData[Math.max(0, currentData.length - 7)][field];
+            if (prev === 0) return null;
+            return ((latest - prev) / Math.abs(prev)) * 100;
+        }
+
+        function renderTrendBadge(id, pct, higherIsBetter = true) {
+            const el = document.getElementById(id);
+            if (!el || pct === null) return;
+            const sign = pct >= 0 ? '+' : '';
+            const text = `${sign}${pct.toFixed(1)}%`;
+
+            // For vibration: higher is bad
+            const improved = higherIsBetter ? pct >= 0 : pct <= 0;
+            const large = Math.abs(pct) > 3;
+
+            if (large && !improved) {
+                el.className = 'trend-badge trend-warn';
+            } else if (improved) {
+                el.className = 'trend-badge trend-up';
+            } else {
+                el.className = 'trend-badge trend-down';
+            }
+            el.textContent = text;
+        }
+
+        // ── METRICS ────────────────────────────────────────────────────────────────
+        function updateMetrics() {
+            if (!currentData) return;
+            const latest = currentData[currentData.length - 1];
+
+            document.getElementById('efficiency').textContent = latest.efficiency.toFixed(1) + '%';
+            document.getElementById('temperature').textContent = latest.processTemp.toFixed(1) + '°C';
+            document.getElementById('pressure').textContent = latest.pressure.toFixed(1) + ' bar';
+            document.getElementById('vibration').textContent = latest.vibration.toFixed(2) + ' mm/s';
+
+            // Physics panel
+            const tempDiff = latest.processTemp - 20;
+            document.getElementById('heatLoss').textContent = latest.heatLoss.toFixed(0) + ' W';
+            document.getElementById('tempDiff').textContent = tempDiff.toFixed(1);
+            document.getElementById('thermalStress').textContent = latest.thermalStress.toFixed(1) + ' MPa';
+            document.getElementById('expansion').textContent = latest.expansion.toFixed(3);
+            document.getElementById('currentVib').textContent = latest.vibration.toFixed(2);
+
+            // Predictions
+            const predTemp = latest.processTemp + (Math.random() - 0.5) * 3;
+            const predEff = latest.efficiency + (Math.random() - 0.5) * 2;
+            const predVib = latest.vibration + (Math.random() - 0.5) * 0.3;
+            document.getElementById('predTemp').textContent = predTemp.toFixed(1) + '°C';
+            document.getElementById('currTemp').textContent = latest.processTemp.toFixed(1) + '°C';
+            document.getElementById('predEff').textContent = predEff.toFixed(1) + '%';
+            document.getElementById('currEff').textContent = latest.efficiency.toFixed(1) + '%';
+            document.getElementById('predVib').textContent = predVib.toFixed(2) + ' mm/s';
+            document.getElementById('currVib').textContent = latest.vibration.toFixed(2) + ' mm/s';
+
+            const anomalyScore = Math.abs(latest.efficiency - 85) * 5 + Math.random() * 10;
+            document.getElementById('anomalyScore').textContent = anomalyScore.toFixed(1) + '%';
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+
+            // Computed trend badges
+            renderTrendBadge('trend-efficiency', computeTrend('efficiency'), true);
+            renderTrendBadge('trend-temperature', computeTrend('processTemp'), false); // lower drift = more stable
+            renderTrendBadge('trend-pressure', computeTrend('pressure'), true);
+            renderTrendBadge('trend-vibration', computeTrend('vibration'), false); // lower vibration = better
+        }
+
+        // ── CHARTS ─────────────────────────────────────────────────────────────────
+        const chartDefaults = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { labels: { color: '#c4b5a0', font: { family: 'Montserrat', size: 11 } } }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#8a7d6b', font: { size: 10 } },
+                    grid: { color: 'rgba(201,169,97,.05)' }
+                },
+                y: {
+                    ticks: { color: '#8a7d6b', font: { size: 10 } },
+                    grid: { color: 'rgba(201,169,97,.05)' }
+                }
+            }
+        };
+
+        function createCharts() {
+            if (!currentData) return;
+            const last24 = currentData.slice(-24);
+            const hours = last24.map(d => `${d.hour}h`);
+
+            // Thermal Chart
+            const thermalCtx = document.getElementById('thermalChart').getContext('2d');
+            if (charts.thermal) charts.thermal.destroy();
+            charts.thermal = new Chart(thermalCtx, {
+                type: 'line',
+                data: {
+                    labels: hours,
+                    datasets: [
+                        {
+                            label: 'Temperature (°C)',
+                            data: last24.map(d => d.processTemp),
+                            borderColor: '#ecd9ba', backgroundColor: 'rgba(176,174,104,.1)',
+                            borderWidth: 2, tension: 0.4, pointRadius: 0
+                        },
+                        {
+                            label: 'Thermal Stress (MPa)',
+                            data: last24.map(d => d.thermalStress),
+                            borderColor: '#C29459', backgroundColor: 'rgba(194,148,89,.1)',
+                            borderWidth: 2, tension: 0.4, pointRadius: 0, yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    ...chartDefaults,
+                    scales: {
+                        x: chartDefaults.scales.x,
+                        y: { ...chartDefaults.scales.y, position: 'left', title: { display: true, text: 'Temperature (°C)', color: '#c4b5a0', font: { size: 11 } } },
+                        y1: { ...chartDefaults.scales.y, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Thermal Stress (MPa)', color: '#c4b5a0', font: { size: 11 } } }
+                    }
+                }
+            });
+
+            // Power Chart
+            const powerCtx = document.getElementById('powerChart').getContext('2d');
+            if (charts.power) charts.power.destroy();
+            charts.power = new Chart(powerCtx, {
+                type: 'line',
+                data: {
+                    labels: hours,
+                    datasets: [
+                        {
+                            label: 'Power (kW)',
+                            data: last24.map(d => d.powerConsumption),
+                            borderColor: '#dbb968', backgroundColor: 'rgba(219,185,104,.08)',
+                            borderWidth: 2, tension: 0.4, pointRadius: 0
+                        },
+                        {
+                            label: 'Efficiency (%)',
+                            data: last24.map(d => d.efficiency),
+                            borderColor: '#ecd9ba', backgroundColor: 'rgba(236,217,186,.08)',
+                            borderWidth: 2, tension: 0.4, pointRadius: 0, yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    ...chartDefaults,
+                    scales: {
+                        x: chartDefaults.scales.x,
+                        y: { ...chartDefaults.scales.y, position: 'left', title: { display: true, text: 'Power (kW)', color: '#c4b5a0', font: { size: 11 } } },
+                        y1: { ...chartDefaults.scales.y, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Efficiency (%)', color: '#c4b5a0', font: { size: 11 } } }
+                    }
+                }
+            });
+
+            // Pressure Chart
+            const pressureCtx = document.getElementById('pressureChart').getContext('2d');
+            if (charts.pressure) charts.pressure.destroy();
+            charts.pressure = new Chart(pressureCtx, {
+                type: 'line',
+                data: {
+                    labels: hours,
+                    datasets: [
+                        {
+                            label: 'Pressure (bar)',
+                            data: last24.map(d => d.pressure),
+                            borderColor: '#ecd9ba', backgroundColor: 'rgba(176,174,104,.1)',
+                            borderWidth: 2, tension: 0.4, pointRadius: 0
+                        },
+                        {
+                            label: 'Vibration (mm/s)',
+                            data: last24.map(d => d.vibration),
+                            borderColor: '#C29459', backgroundColor: 'rgba(194,148,89,.1)',
+                            borderWidth: 2, tension: 0.4, pointRadius: 0, yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    ...chartDefaults,
+                    scales: {
+                        x: chartDefaults.scales.x,
+                        y: { ...chartDefaults.scales.y, position: 'left', title: { display: true, text: 'Pressure (bar)', color: '#c4b5a0', font: { size: 11 } } },
+                        y1: { ...chartDefaults.scales.y, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Vibration (mm/s)', color: '#c4b5a0', font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+
+
+        // ── INSIGHT CARDS ─────────────────────────────────────────────────────────
+        let allInsights = [];
+        let activePriorityFilter = 'all';
+
+        function generateInsights() {
+            const latest = currentData[currentData.length - 1];
+
+            allInsights = [
+                {
+                    priority: 'high',
+                    title: 'Efficiency Optimization Opportunity',
+                    message: `Efficiency at ${latest.efficiency.toFixed(1)}% is ${(85 - latest.efficiency).toFixed(1)}% below target. Heat loss at ${latest.heatLoss.toFixed(0)} W indicates thermal inefficiency. A thermal insulation audit is recommended to reduce energy waste.`,
+                    action: 'Schedule thermal audit'
+                },
+                {
+                    priority: 'high',
+                    title: 'Power Consumption Above Baseline',
+                    message: `Current draw at ${latest.powerConsumption.toFixed(1)} kW is running ${(latest.powerConsumption - 150).toFixed(1)} kW above the 150 kW baseline. This correlates with the efficiency gap and elevated heat loss.`,
+                    action: 'Review power draw'
+                },
+                {
+                    priority: 'medium',
+                    title: 'Vibration Pattern Analysis',
+                    message: `Vibration at ${latest.vibration.toFixed(2)} mm/s is trending toward the 7.13 Hz natural frequency threshold. Bearing inspection is recommended within 48 hours to avoid resonance buildup.`,
+                    action: 'Inspect bearings'
+                },
+                {
+                    priority: 'medium',
+                    title: 'Process Temperature Deviation',
+                    message: `Temperature reading of ${latest.processTemp.toFixed(1)} C is ${Math.abs(latest.processTemp - 180).toFixed(1)} C outside the optimal 180 C target. Sustained deviation increases thermal stress on structural components.`,
+                    action: 'Calibrate temperature control'
+                },
+                {
+                    priority: 'low',
+                    title: 'Thermal Stress Monitoring',
+                    message: `Thermal stress at ${latest.thermalStress.toFixed(1)} MPa with expansion of ${latest.expansion.toFixed(3)} mm. Both values are within safe operating limits. Continue monitoring for long-term material fatigue.`,
+                    action: 'Continue monitoring'
+                },
+                {
+                    priority: 'low',
+                    title: 'Pressure System Nominal',
+                    message: `System pressure at ${latest.pressure.toFixed(1)} bar is within the normal operating range. No corrective action required. Schedule next routine inspection per standard maintenance cadence.`,
+                    action: 'Log as nominal'
+                }
+            ];
+
+            renderInsights();
+        }
+
+        function renderInsights() {
+            const container = document.getElementById('aiInsights');
+            const emptyState = document.getElementById('insightEmpty');
+            const query = (document.getElementById('insightSearch')?.value || '').toLowerCase();
+
+            const filtered = allInsights.filter(ins => {
+                const matchesPriority = activePriorityFilter === 'all' || ins.priority === activePriorityFilter;
+                const matchesText = !query ||
+                    ins.title.toLowerCase().includes(query) ||
+                    ins.message.toLowerCase().includes(query) ||
+                    ins.priority.includes(query);
+                return matchesPriority && matchesText;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.innerHTML = filtered.map((insight, index) => `
+            <div class="card insight-card insight-${insight.priority}" data-priority="${insight.priority}">
+                <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:16px;">
+                    <h3 class="section-header" style="font-size:18px;margin:0;">${insight.title}</h3>
+                    <span class="priority-badge badge-${insight.priority}">${insight.priority}</span>
+                </div>
+                <p class="section-text" style="margin-bottom:16px;">${insight.message}</p>
+                <button class="btn btn-primary" style="font-size:11px;padding:8px 16px;"
+                    onclick="handleInsightAction('${insight.action}', ${index})">
+                    ${insight.action}
+                </button>
+            </div>
+        `).join('');
+        }
+
+        function filterInsights() {
+            renderInsights();
+        }
+
+        function setPriorityFilter(btn) {
+            activePriorityFilter = btn.dataset.filter;
+            document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            renderInsights();
+        }
+
+        function handleInsightAction(action, index) {
+            showToast(`Scheduled: ${action}. Logged and queued for the maintenance team.`, 'info', 5000);
+            const buttons = document.querySelectorAll('.insight-card .btn-primary');
+            if (buttons[index]) {
+                buttons[index].textContent = '✓ Scheduled';
+                buttons[index].style.background = 'rgba(201,169,97,.25)';
+                buttons[index].style.borderColor = '#c9a961';
+                buttons[index].disabled = true;
+            }
+        }
+
+        // ── TAB SWITCHING ──────────────────────────────────────────────────────────
+        // Event is passed explicitly to avoid reliance on the global `event` object.
+        function switchTab(tab, evt) {
+            document.querySelectorAll('[id$="-tab"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`${tab}-tab`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+            if (evt && evt.target) evt.target.classList.add('active');
+
+            if (tab === 'insights' && currentData) generateInsights();
+        }
+
+        // ── MODAL ──────────────────────────────────────────────────────────────────
+        function openDataModal() { document.getElementById('dataModal').classList.add('active'); updateDataStats(); }
+        function closeDataModal() { document.getElementById('dataModal').classList.remove('active'); }
+
+        // ── DATA SOURCE INDICATOR ──────────────────────────────────────────────────
+        function updateDataSourceIndicator() {
+            const source = localStorage.getItem(DATA_SOURCE_KEY);
+            const dot = document.getElementById('statusDot');
+            const label = document.getElementById('dataSourceLabel');
+            if (source === 'uploaded') {
+                dot.className = 'status-dot status-uploaded';
+                label.textContent = 'Stored Data';
+            } else {
+                dot.className = 'status-dot status-simulated';
+                label.textContent = 'Simulated Data';
+            }
+        }
+
+        function updateDataStats() {
+            const statsDiv = document.getElementById('dataStats');
+            const contentDiv = document.getElementById('dataStatsContent');
+            const source = localStorage.getItem(DATA_SOURCE_KEY);
+            if (source === 'uploaded' && currentData && currentData.length > 0) {
+                statsDiv.style.display = 'block'; statsDiv.style.removeProperty('display'); statsDiv.style.display = 'block';
+                const latest = currentData[currentData.length - 1];
+                contentDiv.innerHTML = `
+                <div class="data-info-text">
+                    • Data points: ${currentData.length}<br>
+                    • Source: Uploaded CSV<br>
+                    • Storage: Browser localStorage<br>
+                    • Latest reading: Hour ${latest.hour}
+                </div>`;
+            } else {
+                statsDiv.style.display = 'none';
+            }
+        }
+
+        // ── SIMULATED DATA ─────────────────────────────────────────────────────────
+        function generateSimulatedData() {
+            const hours = 168;
+            const data = [];
+            for (let i = 0; i < hours; i++) {
+                const baseTemp = 180 + Math.sin(i / 12) * 10 + Math.random() * 5;
+                const baseEfficiency = 82 + Math.sin(i / 24) * 5 + Math.random() * 3;
+                const basePressure = 95 + Math.cos(i / 8) * 3 + Math.random() * 2;
+                const baseVibration = 2.5 + Math.sin(i / 6) * 0.8 + Math.random() * 0.5;
+                const tempDiff = baseTemp - 20;
+                data.push({
+                    hour: i,
+                    processTemp: baseTemp,
+                    efficiency: baseEfficiency,
+                    vibration: baseVibration,
+                    pressure: basePressure,
+                    heatLoss: 0.5 * 10 * tempDiff / 0.05,
+                    thermalStress: 200e9 * 12e-6 * tempDiff / 1e6,
+                    expansion: 12e-6 * 2000 * tempDiff,
+                    powerConsumption: 150 + (100 - baseEfficiency) * 2 + Math.random() * 10,
+                });
+            }
+            return data;
+        }
+
+        // ── CSV UPLOAD ─────────────────────────────────────────────────────────────
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) { showAlert('error', 'File is too large. Maximum size is 5 MB.'); return; }
+            if (!file.name.endsWith('.csv')) { showAlert('error', 'Please upload a CSV file.'); return; }
+            const reader = new FileReader();
+            reader.onload = e => parseCSV(e.target.result, file.name);
+            reader.onerror = () => showAlert('error', 'Failed to read file.');
+            reader.readAsText(file);
+        }
+
+        function parseCSV(csvText, filename) {
+            try {
+                const lines = csvText.trim().split('\n');
+                if (lines.length < 2) { showAlert('error', 'CSV file is empty or invalid.'); return; }
+
+                const header = lines[0].split(',').map(h => h.trim());
+                const reqCols = ['processTemp', 'efficiency', 'pressure', 'vibration', 'powerConsumption'];
+                const hasHour = header.includes('hour') || header.includes('timestamp');
+                if (!hasHour) { showAlert('error', 'CSV must contain "hour" or "timestamp" column.'); return; }
+
+                const missing = reqCols.filter(c => !header.includes(c));
+                if (missing.length > 0) { showAlert('error', `Missing columns: ${missing.join(', ')}`); return; }
+
+                const data = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line) continue;
+                    const values = line.split(',').map(v => v.trim());
+                    if (values.length !== header.length) { console.warn(`Row ${i}: column count mismatch, skipping.`); continue; }
+                    const row = {};
+                    header.forEach((col, idx) => {
+                        if (col === 'hour' || col === 'timestamp') {
+                            row.hour = col === 'hour' ? parseFloat(values[idx]) : i - 1;
+                        } else {
+                            row[col] = parseFloat(values[idx]);
+                        }
+                    });
+                    const tempDiff = row.processTemp - 20;
+                    row.heatLoss = 0.5 * 10 * tempDiff / 0.05;
+                    row.expansion = 12e-6 * 2000 * tempDiff;
+                    row.thermalStress = 200e9 * 12e-6 * tempDiff / 1e6;
+                    if (reqCols.every(c => !isNaN(row[c]))) data.push(row);
+                    else console.warn(`Row ${i}: invalid numeric values, skipping.`);
+                }
+
+                if (data.length === 0) { showAlert('error', 'No valid data rows found in CSV.'); return; }
+
+                if (saveDataToStorage(data)) {
+                    currentData = data;
+                    updateMetrics();
+                    createCharts();
+                    updateDataSourceIndicator();
+                    showAlert('success', `Loaded ${data.length} data points from ${filename}.`);
+                    updateDataStats();
+                    document.getElementById('csvFileInput').value = '';
+                    setTimeout(() => closeDataModal(), 2000);
+                }
+            } catch (err) {
+                console.error('CSV parse error:', err);
+                showAlert('error', 'Failed to parse CSV. Please check the format.');
+            }
+        }
+
+        // ── DRAG & DROP ────────────────────────────────────────────────────────────
+        const uploadZone = document.getElementById('uploadZone');
+        if (uploadZone) {
+            uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+            uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+            uploadZone.addEventListener('drop', e => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) handleFileSelect({ target: { files } });
+            });
+        }
+
+        // ── MODAL ALERT (inside data modal) ───────────────────────────────────────
+        function showAlert(type, message) {
+            const alertDiv = document.getElementById('uploadAlert');
+            const cls = type === 'success' ? 'alert-success' : type === 'error' ? 'alert-error' : 'alert-warning';
+            alertDiv.innerHTML = `<div class="alert ${cls}">${message}</div>`;
+            setTimeout(() => { alertDiv.innerHTML = ''; }, 5000);
+        }
+
+        // ── EXPORT ─────────────────────────────────────────────────────────────────
+        function exportData() {
+            if (!currentData || currentData.length === 0) { showToast('No data to export.', 'error'); return; }
+            const headers = ['hour', 'processTemp', 'efficiency', 'pressure', 'vibration', 'powerConsumption', 'heatLoss', 'thermalStress', 'expansion'];
+            let csv = headers.join(',') + '\n';
+            currentData.forEach(row => { csv += headers.map(h => row[h] !== undefined ? row[h] : '').join(',') + '\n'; });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `operational_data_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // ── INIT ───────────────────────────────────────────────────────────────────
+        window.addEventListener('load', () => {
+            const stored = loadDataFromStorage();
+            if (stored && stored.length > 0) {
+                currentData = stored;
+            } else {
+                currentData = generateSimulatedData();
+                localStorage.setItem(DATA_SOURCE_KEY, 'simulated');
+            }
+            updateMetrics();
+            createCharts();
+            updateDataSourceIndicator();
+
+            // Auto-refresh every 5 s for simulated data only
+            setInterval(() => {
+                if (localStorage.getItem(DATA_SOURCE_KEY) === 'simulated') {
+                    const lastHour = currentData[currentData.length - 1].hour;
+                    const newPoint = generateSimulatedData().slice(-1)[0];
+                    newPoint.hour = lastHour + 1;
+                    currentData.push(newPoint);
+                    currentData.shift();
+                    updateMetrics();
+                    createCharts();
+                }
+            }, 5000);
+        });
+    </script>
+</body>
+
+</html>

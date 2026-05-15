@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCU Performance Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #09090e;
+            --surface: #111118;
+            --card: #16161f;
+            --card2: #1c1c27;
+            --border: rgba(255, 255, 255, 0.07);
+            --border2: rgba(255, 255, 255, 0.12);
+            --acc1: #c026d3;
+            --acc2: #7c3aed;
+            --glow: rgba(192, 38, 211, 0.35);
+            --text: #ededf5;
+            --muted: #6b6b82;
+            --muted2: #9292aa;
+            --danger: #f43f5e;
+            --success: #22d3a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(192, 38, 211, 0.11) 0%, transparent 70%);
+            top: -250px;
+            left: -150px;
+        }
+
+        body::after {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.09) 0%, transparent 70%);
+            bottom: -150px;
+            right: -100px;
+        }
+
+        .shell {
+            display: grid;
+            grid-template-columns: 256px 1fr;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            padding: 1.4rem 1.4rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--acc2), var(--acc1));
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            box-shadow: 0 0 18px var(--glow);
+            flex-shrink: 0;
+        }
+
+        .logo-text {
+            font-size: 0.92rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .logo-text span {
+            color: var(--acc1);
+        }
+
+        .nav-wrap {
+            padding: 0.75rem 0.75rem 0;
+        }
+
+        .nav-label {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 0.5rem 0.6rem 0.35rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.55rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 400;
+            color: var(--muted2);
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-bottom: 1px;
+        }
+
+        .nav-item:hover {
+            background: var(--card);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(192, 38, 211, 0.22));
+            color: var(--text);
+            font-weight: 700;
+            border: 1px solid rgba(192, 38, 211, 0.28);
+            box-shadow: 0 0 10px rgba(192, 38, 211, 0.12);
+        }
+
+        .nav-icon {
+            width: 18px;
+            text-align: center;
+            font-size: 0.88rem;
+            flex-shrink: 0;
+        }
+
+        .gcu-wrap {
+            flex: 1;
+            padding: 0 0.75rem;
+            overflow-y: auto;
+        }
+
+        .gcu-record {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.6rem 0.7rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-bottom: 2px;
+            border: 1px solid transparent;
+        }
+
+        .gcu-record:hover {
+            background: var(--card);
+        }
+
+        .gcu-record.active {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(192, 38, 211, 0.14));
+            border-color: rgba(192, 38, 211, 0.22);
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .gcu-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .gcu-name {
+            font-size: 0.83rem;
+            font-weight: 700;
+        }
+
+        .gcu-meta {
+            font-size: 0.68rem;
+            color: var(--muted);
+            margin-top: 1px;
+        }
+
+        .flag-pill {
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(244, 63, 94, 0.14);
+            color: var(--danger);
+            border: 1px solid rgba(244, 63, 94, 0.28);
+            white-space: nowrap;
+        }
+
+        .pass-pill {
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(34, 211, 160, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(34, 211, 160, 0.24);
+        }
+
+        .sidebar-foot {
+            padding: 1rem 0.75rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .upload-zone {
+            border: 1.5px dashed rgba(192, 38, 211, 0.32);
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+            background: rgba(192, 38, 211, 0.04);
+            font-size: 0.78rem;
+            color: var(--muted2);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--acc1);
+            background: rgba(192, 38, 211, 0.08);
+            color: var(--text);
+        }
+
+        .upload-zone .up-icon {
+            font-size: 1rem;
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .format-hint {
+            font-size: 0.67rem;
+            color: var(--muted);
+            margin-top: 0.5rem;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        /* MAIN */
+        .main {
+            display: flex;
+            flex-direction: column;
+            padding: 1.75rem;
+            gap: 1.25rem;
+            overflow-y: auto;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .page-title {
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: -0.01em;
+        }
+
+        .page-desc {
+            font-size: 0.82rem;
+            color: var(--muted2);
+            margin-top: 0.3rem;
+            line-height: 1.55;
+            max-width: 560px;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 7px;
+            font-family: 'Lato', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s;
+        }
+
+        .btn-ghost {
+            background: var(--card);
+            color: var(--muted2);
+            border: 1px solid var(--border2);
+        }
+
+        .btn-ghost:hover {
+            color: var(--text);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* STATS */
+        .stat-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--acc2), var(--acc1));
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border2);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-label {
+            font-size: 0.67rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .stat-value {
+            font-size: 1.95rem;
+            font-weight: 900;
+            margin-top: 0.25rem;
+            line-height: 1;
+        }
+
+        .stat-value.acc {
+            background: linear-gradient(135deg, var(--acc2), var(--acc1));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-value.danger {
+            color: var(--danger);
+        }
+
+        .stat-sub {
+            font-size: 0.67rem;
+            color: var(--muted);
+            margin-top: 0.3rem;
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            gap: 1rem;
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chip {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background: rgba(192, 38, 211, 0.14);
+            color: var(--acc1);
+            border: 1px solid rgba(192, 38, 211, 0.28);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .chip.success {
+            background: rgba(34, 211, 160, 0.1);
+            color: var(--success);
+            border-color: rgba(34, 211, 160, 0.28);
+        }
+
+        .row-count {
+            font-size: 0.73rem;
+            color: var(--muted);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* CHART */
+        .vis-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            padding: 0.75rem 1.25rem 0;
+        }
+
+        .vis-chip {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            transition: all 0.15s;
+            user-select: none;
+        }
+
+        .vis-chip.off {
+            opacity: 0.28;
+        }
+
+        .chart-area {
+            padding: 1rem 1.25rem 1.25rem;
+        }
+
+        .chart-wrap {
+            position: relative;
+            height: 290px;
+        }
+
+        /* DETAILS */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+            gap: 0.65rem;
+            padding: 1.1rem 1.25rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .detail-cell {
+            background: var(--card2);
+            border: 1px solid var(--border);
+            padding: 0.7rem 0.8rem;
+            border-radius: 8px;
+        }
+
+        .detail-label {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .detail-value {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--text);
+            margin-top: 0.18rem;
+        }
+
+        .detail-value.bad {
+            color: var(--danger);
+        }
+
+        .detail-value.good {
+            color: var(--success);
+        }
+
+        /* PYTHON */
+        .code-block {
+            margin: 1.1rem 1.25rem;
+            background: #0d0d14;
+            border: 1px solid var(--border2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .code-topbar {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.55rem 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .code-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .code-fname {
+            margin-left: 0.5rem;
+            font-size: 0.7rem;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        pre {
+            padding: 1rem 1.25rem;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.76rem;
+            line-height: 1.75;
+            overflow-x: auto;
+            white-space: pre;
+            color: #c9d1d9;
+        }
+
+        .kw {
+            color: #c792ea;
+        }
+
+        .fn {
+            color: #82aaff;
+        }
+
+        .st {
+            color: #c3e88d;
+        }
+
+        .cm {
+            color: #4a5568;
+            font-style: italic;
+        }
+
+        .nm {
+            color: #f78c6c;
+        }
+
+        .cl {
+            color: #ffcb6b;
+        }
+
+        /* DOWNLOADS */
+        .dl-row {
+            display: flex;
+            gap: 0.6rem;
+            padding: 0.9rem 1.25rem;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .dl-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.5rem 0.9rem;
+            background: var(--card2);
+            border: 1px solid var(--border2);
+            border-radius: 7px;
+            font-family: 'Lato', sans-serif;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--muted2);
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+
+        .dl-btn:hover {
+            border-color: rgba(192, 38, 211, 0.4);
+            color: var(--text);
+            background: rgba(192, 38, 211, 0.08);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .card,
+        .stat-card {
+            animation: fadeUp 0.3s ease both;
+        }
+
+        .stat-card:nth-child(2) {
+            animation-delay: 0.05s;
+        }
+
+        .stat-card:nth-child(3) {
+            animation-delay: 0.1s;
+        }
+
+        .stat-card:nth-child(4) {
+            animation-delay: 0.15s;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 4px;
+        }
+
+        @media (max-width:1100px) {
+            .shell {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .stat-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="gcu-wrap">
+                <div class="nav-label" style="padding-top:1.1rem">GCU Records</div>
+                <div id="gcuList"></div>
+            </div>
+
+            <div class="sidebar-foot">
+                <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+                    <span class="up-icon">📂</span>
+                    Upload CSV Files
+                </div>
+                <input type="file" id="fileInput" accept=".csv" multiple>
+                <p class="format-hint">
+                    Columns: <strong style="color:var(--muted2)">time_s</strong>, <strong
+                        style="color:var(--muted2)">voltage_v</strong><br>
+                    Any header containing "time" + "volt"
+                </p>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main">
+
+            <div class="page-header">
+                <div>
+                    <div class="page-title">GCU Performance Analysis</div>
+                    <div class="page-desc">
+                        Processed Generator Control Unit CSV files using Python, generating voltage vs. time charts
+                        to identify supplier discrepancies and support engineering corrective actions.
+                    </div>
+                </div>
+                <button class="btn btn-ghost" onclick="document.getElementById('fileInput').click()">+ Upload
+                    CSV</button>
+            </div>
+
+            <div class="stat-strip">
+                <div class="stat-card">
+                    <div class="stat-label">Units Loaded</div>
+                    <div class="stat-value acc" id="statUnits">2</div>
+                    <div class="stat-sub">GCU records</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Suppliers</div>
+                    <div class="stat-value" id="statSuppliers">2</div>
+                    <div class="stat-sub">represented</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Flagged</div>
+                    <div class="stat-value danger" id="statFlagged">1</div>
+                    <div class="stat-sub">out-of-spec units</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Spec Band</div>
+                    <div class="stat-value" style="font-size:1.3rem">108-118 V</div>
+                    <div class="stat-sub">115 V nominal target</div>
+                </div>
+            </div>
+
+            <!-- CHART CARD -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">
+                        Voltage vs. Time
+                        <span class="chip" id="activeChip">All Units</span>
+                    </div>
+                    <span class="row-count" id="rowCount"></span>
+                </div>
+                <div class="vis-row" id="visRow"></div>
+                <div class="chart-area">
+                    <div class="chart-wrap"><canvas id="voltageChart"></canvas></div>
+                </div>
+                <div class="detail-grid" id="detailGrid"></div>
+            </div>
+
+            <!-- PYTHON CARD -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">
+                        Python Processing Script
+                        <span class="chip">Preview</span>
+                    </div>
+                    <div style="display:flex;gap:0.5rem">
+                        <a class="dl-btn" id="dlGCU001"
+                            style="padding:0.4rem 0.8rem;font-size:0.74rem;border-radius:6px">
+                            <span>↓</span> GCU-001.csv
+                        </a>
+                        <a class="dl-btn" id="dlGCU002"
+                            style="padding:0.4rem 0.8rem;font-size:0.74rem;border-radius:6px">
+                            <span>↓</span> GCU-002.csv
+                        </a>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-topbar">
+                        <div class="code-dot" style="background:#ff5f57"></div>
+                        <div class="code-dot" style="background:#ffbd2e"></div>
+                        <div class="code-dot" style="background:#28c840"></div>
+                        <span class="code-fname">gcu_analysis.py</span>
+                    </div>
+                    <pre><span class="cm"># gcu_analysis.py  |  batch voltage analysis across GCU test files</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+<span class="nm">SPEC_LOW</span>  = <span class="nm">108.0</span>   <span class="cm"># V  lower limit</span>
+<span class="nm">SPEC_HIGH</span> = <span class="nm">118.0</span>   <span class="cm"># V  upper limit</span>
+<span class="nm">NOMINAL</span>   = <span class="nm">115.0</span>   <span class="cm"># V  target</span>
+
+<span class="kw">def</span> <span class="fn">load_gcu_csv</span>(path: Path) -> pd.<span class="cl">DataFrame</span>:
+    df = pd.<span class="fn">read_csv</span>(path)
+    df.columns = [c.strip().<span class="fn">lower</span>() <span class="kw">for</span> c <span class="kw">in</span> df.columns]
+    time_col = <span class="fn">next</span>(c <span class="kw">for</span> c <span class="kw">in</span> df.columns <span class="kw">if</span> <span class="st">'time'</span> <span class="kw">in</span> c)
+    volt_col = <span class="fn">next</span>(c <span class="kw">for</span> c <span class="kw">in</span> df.columns <span class="kw">if</span> <span class="st">'volt'</span> <span class="kw">in</span> c)
+    <span class="kw">return</span> df<span class="fn">[[time_col, volt_col]]</span>.<span class="fn">rename</span>(
+        columns={time_col: <span class="st">'time_s'</span>, volt_col: <span class="st">'voltage_v'</span>})
+
+<span class="kw">def</span> <span class="fn">analyze_gcu</span>(df: pd.<span class="cl">DataFrame</span>) -> <span class="fn">dict</span>:
+    v = df[<span class="st">'voltage_v'</span>]
+    oos = df[(v &lt; <span class="nm">SPEC_LOW</span>) | (v &gt; <span class="nm">SPEC_HIGH</span>)]
+    <span class="kw">return</span> {
+        <span class="st">'mean_v'</span>:    <span class="fn">round</span>(v.<span class="fn">mean</span>(), <span class="nm">2</span>),
+        <span class="st">'min_v'</span>:     <span class="fn">round</span>(v.<span class="fn">min</span>(),  <span class="nm">2</span>),
+        <span class="st">'max_v'</span>:     <span class="fn">round</span>(v.<span class="fn">max</span>(),  <span class="nm">2</span>),
+        <span class="st">'std_v'</span>:     <span class="fn">round</span>(v.<span class="fn">std</span>(),  <span class="nm">3</span>),
+        <span class="st">'oos_points'</span>: <span class="fn">len</span>(oos),
+        <span class="st">'flagged'</span>:   <span class="fn">len</span>(oos) > <span class="nm">0</span>,
+    }
+
+<span class="kw">def</span> <span class="fn">plot_all</span>(records, out_path: Path):
+    fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nm">12</span>, <span class="nm">5</span>))
+    ax.<span class="fn">axhspan</span>(<span class="nm">SPEC_LOW</span>, <span class="nm">SPEC_HIGH</span>, alpha=<span class="nm">0.06</span>, color=<span class="st">'green'</span>, label=<span class="st">'Spec band'</span>)
+    ax.<span class="fn">axhline</span>(<span class="nm">SPEC_LOW</span>,  color=<span class="st">'red'</span>, lw=<span class="nm">0.8</span>, ls=<span class="st">'--'</span>)
+    ax.<span class="fn">axhline</span>(<span class="nm">SPEC_HIGH</span>, color=<span class="st">'red'</span>, lw=<span class="nm">0.8</span>, ls=<span class="st">'--'</span>)
+    <span class="kw">for</span> rec <span class="kw">in</span> records:
+        ax.<span class="fn">plot</span>(rec[<span class="st">'df'</span>][<span class="st">'time_s'</span>], rec[<span class="st">'df'</span>][<span class="st">'voltage_v'</span>],
+                label=rec[<span class="st">'name'</span>], lw=<span class="nm">1.5</span>)
+    ax.<span class="fn">set_xlabel</span>(<span class="st">'Time (s)'</span>)
+    ax.<span class="fn">set_ylabel</span>(<span class="st">'Voltage (V)'</span>)
+    ax.<span class="fn">set_title</span>(<span class="st">'GCU Voltage vs. Time  Supplier Comparison'</span>)
+    ax.<span class="fn">legend</span>(); fig.<span class="fn">tight_layout</span>()
+    fig.<span class="fn">savefig</span>(out_path, dpi=<span class="nm">150</span>)
+
+<span class="cm"># Batch-process all CSVs in ./data/</span>
+records = []
+<span class="kw">for</span> csv_path <span class="kw">in</span> Path(<span class="st">'data'</span>).<span class="fn">glob</span>(<span class="st">'*.csv'</span>):
+    df    = <span class="fn">load_gcu_csv</span>(csv_path)
+    stats = <span class="fn">analyze_gcu</span>(df)
+    records.<span class="fn">append</span>({<span class="st">'name'</span>: csv_path.stem, <span class="st">'df'</span>: df, **stats})
+    <span class="fn">print</span>(<span class="fn">f</span><span class="st">"{csv_path.stem}: mean={stats['mean_v']}V  flagged={stats['flagged']}"</span>)
+
+<span class="fn">plot_all</span>(records, Path(<span class="st">'output/voltage_comparison.png'</span>))</pre>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const COLORS = ['#c026d3', '#7c3aed', '#22d3a0', '#f59e0b', '#f43f5e', '#06b6d4', '#818cf8', '#fb923c'];
+
+        function seededRng(seed) {
+            let s = seed;
+            return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+        }
+
+        function makeGCU(label, supplier, profile, seed) {
+            const rng = seededRng(seed);
+            const pts = [];
+            for (let t = 0; t <= 10; t = +(t + 0.1).toFixed(1)) {
+                let v;
+                if (profile === 'nominal') {
+                    v = t < 1.5 ? (t / 1.5) * 115 + (rng() - 0.5) * 2 : 115 + (rng() - 0.5) * 1.2;
+                } else {
+                    v = t < 1.8 ? (t / 1.8) * 115 + (rng() - 0.5) * 3
+                        : (t >= 3.4 && t <= 4.8) ? 104 + rng() * 5
+                            : 113.2 + (rng() - 0.5) * 2.8;
+                }
+                pts.push({ x: t, y: +v.toFixed(2) });
+            }
+            return buildRecord(label, supplier, pts);
+        }
+
+        function buildRecord(label, supplier, pts) {
+            const vs = pts.map(p => p.y);
+            const oos = vs.filter(v => v < 108 || v > 118).length;
+            const mean = vs.reduce((a, b) => a + b, 0) / vs.length;
+            return {
+                label, supplier,
+                flagged: oos > 0, oos,
+                mean: +mean.toFixed(2),
+                min: +Math.min(...vs).toFixed(2),
+                max: +Math.max(...vs).toFixed(2),
+                std: +(Math.sqrt(vs.map(v => (v - mean) ** 2).reduce((a, b) => a + b, 0) / vs.length)).toFixed(3),
+                duration: +(Math.max(...pts.map(p => p.x)) - Math.min(...pts.map(p => p.x))).toFixed(1),
+                points: pts,
+            };
+        }
+
+        let gcus = [
+            makeGCU('GCU-001', 'Supplier A', 'nominal', 42),
+            makeGCU('GCU-002', 'Supplier B', 'dropout', 137),
+        ];
+        let visible = gcus.map(() => true);
+        let selected = 0;
+        let chart;
+
+        // Glow plugin
+        const glowPlugin = {
+            id: 'glow',
+            beforeDatasetDraw(ch, args) {
+                const col = COLORS[args.index % COLORS.length];
+                ch.ctx.shadowColor = col;
+                ch.ctx.shadowBlur = 16;
+            },
+            afterDatasetDraw(ch) {
+                ch.ctx.shadowBlur = 0;
+                ch.ctx.shadowColor = 'transparent';
+            }
+        };
+
+        function specDataset(y, lbl) {
+            return {
+                label: lbl, pointRadius: 0,
+                data: Array.from({ length: 101 }, (_, i) => ({ x: +(i * 0.1).toFixed(1), y })),
+                borderColor: 'rgba(244,63,94,0.45)', borderWidth: 1.5,
+                borderDash: [5, 4], fill: false, order: 99,
+            };
+        }
+
+        function gcuDatasets() {
+            return gcus.map((g, i) => ({
+                label: g.label,
+                data: g.points,
+                borderColor: COLORS[i % COLORS.length],
+                backgroundColor: COLORS[i % COLORS.length] + '12',
+                borderWidth: 2.2,
+                pointRadius: 0,
+                tension: 0.25,
+                hidden: !visible[i],
+                fill: false,
+                order: i,
+            }));
+        }
+
+        function buildChart() {
+            Chart.defaults.color = '#6b6b82';
+            Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+            const ctx = document.getElementById('voltageChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: { datasets: [specDataset(108, '108 V Limit'), specDataset(118, '118 V Limit'), ...gcuDatasets()] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#16161f', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1,
+                            titleColor: '#ededf5', bodyColor: '#9292aa',
+                            callbacks: { label: c => `  ${c.dataset.label}: ${c.parsed.y} V` }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear', min: 0, max: 10,
+                            title: { display: true, text: 'Time (s)', color: '#6b6b82' },
+                            grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6b6b82' }
+                        },
+                        y: {
+                            min: 88, max: 125,
+                            title: { display: true, text: 'Voltage (V)', color: '#6b6b82' },
+                            grid: { color: 'rgba(255,255,255,0.04)' },
+                            ticks: { color: '#6b6b82', callback: v => v + ' V' }
+                        }
+                    }
+                },
+                plugins: [glowPlugin]
+            });
+        }
+
+        function refreshChart() {
+            chart.data.datasets = [chart.data.datasets[0], chart.data.datasets[1], ...gcuDatasets()];
+            chart.update('none');
+        }
+
+        function renderSidebar() {
+            document.getElementById('gcuList').innerHTML = gcus.map((g, i) => `
+        <div class="gcu-record ${i === selected ? 'active' : ''}" onclick="selectGCU(${i})">
+            <div class="dot" style="background:${COLORS[i % COLORS.length]};box-shadow:0 0 6px ${COLORS[i % COLORS.length]}88"></div>
+            <div class="gcu-info">
+                <div class="gcu-name">${g.label}</div>
+                <div class="gcu-meta">${g.supplier} &middot; ${g.duration}s</div>
+            </div>
+            ${g.flagged ? '<span class="flag-pill">FLAGGED</span>' : '<span class="pass-pill">PASS</span>'}
+        </div>
+    `).join('');
+
+            document.getElementById('visRow').innerHTML = gcus.map((g, i) => `
+        <div class="vis-chip ${visible[i] ? 'on' : 'off'}" id="vc${i}"
+             style="background:${COLORS[i % COLORS.length]}18;color:${COLORS[i % COLORS.length]};border-color:${COLORS[i % COLORS.length]}44"
+             onclick="toggleVis(${i})">
+            <div class="dot" style="background:${COLORS[i % COLORS.length]};width:7px;height:7px"></div>
+            ${g.label}
+        </div>
+    `).join('');
+        }
+
+        function selectGCU(i) {
+            selected = i;
+            document.querySelectorAll('.gcu-record').forEach((el, idx) => el.classList.toggle('active', idx === i));
+            document.getElementById('activeChip').textContent = gcus[i].label;
+            renderDetails(i);
+        }
+
+        function toggleVis(i) {
+            visible[i] = !visible[i];
+            document.getElementById('vc' + i).className = 'vis-chip ' + (visible[i] ? 'on' : 'off');
+            refreshChart();
+        }
+
+        function renderDetails(i) {
+            const g = gcus[i];
+            document.getElementById('rowCount').textContent = g.points.length + ' data points';
+            document.getElementById('detailGrid').innerHTML = [
+                ['Supplier', g.supplier, false, false],
+                ['Mean Voltage', g.mean + ' V', false, false],
+                ['Min Voltage', g.min + ' V', g.min < 108, false],
+                ['Max Voltage', g.max + ' V', g.max > 118, false],
+                ['Std Dev', g.std + ' V', false, false],
+                ['Out-of-Spec', g.oos + ' pts', g.oos > 0, false],
+                ['Duration', g.duration + ' s', false, false],
+                ['Status', g.flagged ? 'FLAGGED' : 'PASS', g.flagged, !g.flagged],
+            ].map(([lbl, val, bad, good]) => `
+        <div class="detail-cell">
+            <div class="detail-label">${lbl}</div>
+            <div class="detail-value ${bad ? 'bad' : good ? 'good' : ''}">${val}</div>
+        </div>
+    `).join('');
+        }
+
+        function updateStats() {
+            document.getElementById('statUnits').textContent = gcus.length;
+            document.getElementById('statSuppliers').textContent = new Set(gcus.map(g => g.supplier)).size;
+            document.getElementById('statFlagged').textContent = gcus.filter(g => g.flagged).length;
+        }
+
+        document.getElementById('fileInput').addEventListener('change', function (e) {
+            [...e.target.files].forEach(file => {
+                Papa.parse(file, {
+                    header: true, dynamicTyping: true, skipEmptyLines: true,
+                    complete(res) {
+                        const timeKey = res.meta.fields.find(f => f.toLowerCase().includes('time'));
+                        const voltKey = res.meta.fields.find(f => f.toLowerCase().includes('volt'));
+                        if (!timeKey || !voltKey) {
+                            alert(`Could not find time/voltage columns in ${file.name}.\nFound: ${res.meta.fields.join(', ')}`);
+                            return;
+                        }
+                        const pts = res.data
+                            .map(r => ({ x: +r[timeKey], y: +r[voltKey] }))
+                            .filter(p => !isNaN(p.x) && !isNaN(p.y));
+                        gcus.push(buildRecord(file.name.replace('.csv', ''), 'Uploaded', pts));
+                        visible.push(true);
+                        refreshChart(); renderSidebar(); updateStats();
+                        selectGCU(gcus.length - 1);
+                    }
+                });
+            });
+            this.value = '';
+        });
+
+        function makeCSVBlob(gcu) {
+            const rows = gcu.points.map(p => `${p.x},${p.y}`).join('\n');
+            return new Blob(['time_s,voltage_v\n' + rows], { type: 'text/csv' });
+        }
+
+        function setupDownloads() {
+            gcus.forEach((g, i) => {
+                const id = 'dlGCU00' + (i + 1);
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.href = URL.createObjectURL(makeCSVBlob(g));
+                el.download = g.label + '.csv';
+            });
+        }
+
+        buildChart();
+        renderSidebar();
+        selectGCU(0);
+        updateStats();
+        setupDownloads();
+    </script>
+</body>
+
+</html>
